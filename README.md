@@ -24,6 +24,8 @@ The demo runs entirely on **free tiers**, using Groq for inference and local ONN
 
 > **Live demo:** https://tokenwise-a6nh.onrender.com (free tier: the first visit after 15 idle minutes takes about a minute to wake up)
 
+![TokenWise demo: a nanoGPT question streams with its pipeline trace, a reworded follow-up is served from the semantic cache for $0, then the savings dashboard](docs/demo.gif)
+
 ## Results
 
 All numbers below are reproducible with the scripts in [`evals/`](evals/).
