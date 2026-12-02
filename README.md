@@ -22,7 +22,7 @@ TokenWise sits in front of several LLMs and makes every request as cheap as it c
 
 The demo runs entirely on **free tiers**, using Groq for inference and local ONNX embeddings. Every request is still costed at the providers' **paid list prices**, so the dashboard numbers reflect what a real production bill would be.
 
-> **Live demo:** _add your Hugging Face Space URL here_
+> **Live demo:** https://tokenwise-a6nh.onrender.com (free tier: the first visit after 15 idle minutes takes about a minute to wake up)
 
 ## Results
 
