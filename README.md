@@ -113,7 +113,7 @@ python -m evals.cost_quality_eval       # live: quality retained vs premium (nee
 
 1. Create a new Space with **SDK: Docker**.
 2. Push this repo to it. The front-matter at the top of this README configures the Space.
-3. In **Settings → Variables and secrets**, add `GROQ_API_KEY`. Optionally add `GEMINI_API_KEY`, and set `SOURCE_URL` to your GitHub repo.
+3. In **Settings → Variables and secrets**, add `GROQ_API_KEY`. Optionally add `GEMINI_API_KEY` as a fallback provider.
 
 The Docker image includes the embedding model, so the Space doesn't download it on startup. SQLite lives in `/tmp`, so the cache and stats reset whenever the Space restarts. That's fine for a demo; point `DATA_DIR` at persistent storage to keep them.
 

@@ -56,7 +56,7 @@ class Settings(BaseSettings):
     preload_repos: str = "karpathy/nanoGPT,karpathy/micrograd"
 
     # Shown as the "Source on GitHub" link in the UI footer.
-    source_url: str = ""
+    source_url: str = "https://github.com/muaz-32/tokenwise"
 
 
 @lru_cache
