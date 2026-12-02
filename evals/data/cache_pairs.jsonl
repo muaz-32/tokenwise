@@ -1,0 +1,60 @@
+{"a": "What is the capital of Australia?", "b": "what's the capital city of australia", "same": true}
+{"a": "How do I reverse a list in Python?", "b": "how can i reverse a python list", "same": true}
+{"a": "What does HTTP stand for?", "b": "HTTP stands for what?", "same": true}
+{"a": "Explain the difference between TCP and UDP", "b": "What's the difference between UDP and TCP?", "same": true}
+{"a": "How do I create a virtual environment in Python?", "b": "how to make a python virtualenv", "same": true}
+{"a": "What is a closure in JavaScript?", "b": "Can you explain JavaScript closures?", "same": true}
+{"a": "How do I undo the last git commit?", "b": "how to revert my most recent git commit", "same": true}
+{"a": "What is the time complexity of binary search?", "b": "binary search time complexity?", "same": true}
+{"a": "How do I read a CSV file with pandas?", "b": "Read a CSV into a pandas dataframe — how?", "same": true}
+{"a": "What is Docker used for?", "b": "What's the purpose of Docker?", "same": true}
+{"a": "Explain what a REST API is", "b": "what is a REST API", "same": true}
+{"a": "How does garbage collection work in Java?", "b": "Explain how Java's garbage collector works", "same": true}
+{"a": "What is the default port for PostgreSQL?", "b": "Which port does PostgreSQL use by default?", "same": true}
+{"a": "How do I sort a dictionary by value in Python?", "b": "python sort dict by its values", "same": true}
+{"a": "What is overfitting in machine learning?", "b": "Explain overfitting in ML", "same": true}
+{"a": "How do I center a div in CSS?", "b": "css: how to center a div", "same": true}
+{"a": "Who wrote Romeo and Juliet?", "b": "Who is the author of Romeo and Juliet?", "same": true}
+{"a": "What is the boiling point of water?", "b": "At what temperature does water boil?", "same": true}
+{"a": "How does the training loop work in this repo?", "b": "Explain the training loop in this repository", "same": true}
+{"a": "Where is the learning rate set?", "b": "where do we set the learning rate", "same": true}
+{"a": "What does the backward function do?", "b": "Explain what backward() does", "same": true}
+{"a": "How do I install numpy?", "b": "how to pip install numpy", "same": true}
+{"a": "What is a Python decorator?", "b": "Explain decorators in Python", "same": true}
+{"a": "What is the difference between a process and a thread?", "b": "process vs thread — what's the difference?", "same": true}
+{"a": "How do I make an HTTP request in Python?", "b": "Python: send an HTTP request, how?", "same": true}
+{"a": "What is gradient descent?", "b": "Explain gradient descent", "same": true}
+{"a": "How do I check my Python version?", "b": "how to see which python version is installed", "same": true}
+{"a": "What is Kubernetes?", "b": "Can you explain what Kubernetes is?", "same": true}
+{"a": "Translate good morning to Spanish", "b": "How do you say good morning in Spanish?", "same": true}
+{"a": "What is a primary key in SQL?", "b": "Explain SQL primary keys", "same": true}
+{"a": "What is 2+2?", "b": "What is 2+3?", "same": false}
+{"a": "What is 15% of 80?", "b": "What is 15% of 60?", "same": false}
+{"a": "What is 10 - 3?", "b": "What is 3 - 10?", "same": false}
+{"a": "How many days are in February 2024?", "b": "How many days are in February 2023?", "same": false}
+{"a": "How do I enable dark mode in VS Code?", "b": "How do I disable dark mode in VS Code?", "same": false}
+{"a": "How do I add a user to a group in Linux?", "b": "How do I remove a user from a group in Linux?", "same": false}
+{"a": "How do I install Docker on Ubuntu?", "b": "How do I uninstall Docker on Ubuntu?", "same": false}
+{"a": "How do I encrypt a file with GPG?", "b": "How do I decrypt a file with GPG?", "same": false}
+{"a": "How do I increase the heap size in Java?", "b": "How do I decrease the heap size in Java?", "same": false}
+{"a": "What are the advantages of microservices?", "b": "What are the disadvantages of microservices?", "same": false}
+{"a": "How do I sort a list in ascending order in Python?", "b": "How do I sort a list in descending order in Python?", "same": false}
+{"a": "How do I upload a file to S3?", "b": "How do I download a file from S3?", "same": false}
+{"a": "How do I start a Docker container?", "b": "How do I stop a Docker container?", "same": false}
+{"a": "How do I find the largest element in an array?", "b": "How do I find the smallest element in an array?", "same": false}
+{"a": "Why is my code not working?", "b": "Why is my code working?", "same": false}
+{"a": "Which Python versions does this library support?", "b": "Which Python versions does this library not support?", "same": false}
+{"a": "How can I prevent SQL injection?", "b": "How does SQL injection work?", "same": false}
+{"a": "What is the capital of Austria?", "b": "What is the capital of Australia?", "same": false}
+{"a": "Explain closures in JavaScript", "b": "Explain closures in Python", "same": false}
+{"a": "How do I read a CSV file with pandas?", "b": "How do I read a CSV file with Polars?", "same": false}
+{"a": "What is the default port for PostgreSQL?", "b": "What is the default port for MySQL?", "same": false}
+{"a": "How does get_lr work?", "b": "How does get_batch work?", "same": false}
+{"a": "Who wrote Romeo and Juliet?", "b": "Who wrote Hamlet?", "same": false}
+{"a": "How do I deploy a Flask app to Heroku?", "b": "How do I deploy a Flask app to AWS?", "same": false}
+{"a": "What is the time complexity of quicksort?", "b": "What is the time complexity of mergesort?", "same": false}
+{"a": "How do I convert a string to an int in Java?", "b": "How do I convert an int to a string in Java?", "same": false}
+{"a": "What is the population of Canada?", "b": "What is the population of Mexico?", "same": false}
+{"a": "How do I merge two branches in Git?", "b": "How do I delete a branch in Git?", "same": false}
+{"a": "Explain the CausalSelfAttention class", "b": "Explain the MLP class", "same": false}
+{"a": "How do I make a GET request with requests?", "b": "How do I make a POST request with requests?", "same": false}

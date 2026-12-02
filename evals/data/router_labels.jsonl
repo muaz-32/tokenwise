@@ -1,0 +1,60 @@
+{"q": "hello!", "tier": "small"}
+{"q": "What is the boiling point of water in Fahrenheit?", "tier": "small"}
+{"q": "Who painted the Mona Lisa?", "tier": "small"}
+{"q": "What does CPU stand for?", "tier": "small"}
+{"q": "How many days are in a leap year?", "tier": "small"}
+{"q": "What's the shortcut to copy text on a Mac?", "tier": "small"}
+{"q": "Translate 'thank you' into French", "tier": "small"}
+{"q": "What is the square root of 144?", "tier": "small"}
+{"q": "Which port does HTTPS use?", "tier": "small"}
+{"q": "Where is the learning rate set?", "tier": "small"}
+{"q": "Which file contains the tokenizer?", "tier": "small"}
+{"q": "Where is the Value class defined?", "tier": "small"}
+{"q": "What Python version does this project need?", "tier": "small"}
+{"q": "What is the name of the main training script?", "tier": "small"}
+{"q": "Is Python dynamically typed?", "tier": "small"}
+{"q": "What does the ls -a flag do?", "tier": "small"}
+{"q": "Give me an antonym of 'generous'", "tier": "small"}
+{"q": "ok thanks", "tier": "small"}
+{"q": "What is the capital of Canada?", "tier": "small"}
+{"q": "Which function computes the loss?", "tier": "small"}
+{"q": "Explain the difference between == and is in Python", "tier": "medium"}
+{"q": "How does the backward pass work in this autograd engine?", "tier": "medium"}
+{"q": "Write a function that merges two sorted lists", "tier": "medium"}
+{"q": "What is a race condition? Give a simple example", "tier": "medium"}
+{"q": "Summarize how the data loader batches samples", "tier": "medium"}
+{"q": "How do I set up a virtual environment and install requirements?", "tier": "medium"}
+{"q": "Explain what a Python generator is with an example", "tier": "medium"}
+{"q": "How does the model generate text at inference time in this repo?", "tier": "medium"}
+{"q": "What's the difference between a process and a thread?", "tier": "medium"}
+{"q": "Write a regex that validates an email address and explain it", "tier": "medium"}
+{"q": "How does the semantic cache decide whether a question is a hit?", "tier": "medium"}
+{"q": "Explain gradient descent in simple terms", "tier": "medium"}
+{"q": "How do I paginate results in a REST API?", "tier": "medium"}
+{"q": "What does the Linear layer do in this code and what are its parameters?", "tier": "medium"}
+{"q": "Explain how HTTPS keeps data secure", "tier": "medium"}
+{"q": "Write a Dockerfile for a FastAPI app", "tier": "medium"}
+{"q": "What is the role of the optimizer's weight decay setting here?", "tier": "medium"}
+{"q": "How do Python list comprehensions work?", "tier": "medium"}
+{"q": "Explain what an index does in a SQL database", "tier": "medium"}
+{"q": "How are positional embeddings added in this model?", "tier": "medium"}
+{"q": "Design a URL shortener that scales to billions of links, covering storage, caching and ID generation trade-offs", "tier": "large"}
+{"q": "My Node.js service leaks memory slowly over days; how do I systematically find the cause?", "tier": "large"}
+{"q": "Prove that every comparison sort needs Omega(n log n) comparisons", "tier": "large"}
+{"q": "Refactor this codebase so the model can be trained with mixed precision and gradient checkpointing; explain each change", "tier": "large"}
+{"q": "Compare Raft and Paxos for a replicated key-value store and recommend one with justification", "tier": "large"}
+{"q": "Derive the backpropagation equations for a two-layer MLP with ReLU and explain each term", "tier": "large"}
+{"q": "Analyse the performance bottlenecks in this training loop and propose optimisations with expected impact", "tier": "large"}
+{"q": "Design an event-driven order processing system with exactly-once semantics, outbox pattern and retries", "tier": "large"}
+{"q": "Why might this autograd engine produce wrong gradients when a node is used twice? Walk through the fix step by step", "tier": "large"}
+{"q": "Plan a zero-downtime migration from MySQL to PostgreSQL for a 5TB production database", "tier": "large"}
+{"q": "Write a concurrent web crawler in Go with rate limiting, retries and graceful shutdown, and explain the design", "tier": "large"}
+{"q": "Evaluate the security risks of letting users upload arbitrary zip files to my server and how to mitigate each", "tier": "large"}
+{"q": "Implement a red-black tree insert with rebalancing and explain the invariants", "tier": "large"}
+{"q": "Explain the trade-offs of microservices vs a modular monolith for a 10-person startup", "tier": "large"}
+{"q": "How would you extend this repo's attention implementation to support multi-query attention and a KV cache? Show code", "tier": "large"}
+{"q": "Debug: my React app re-renders infinitely when I set state inside useEffect with an object dependency. Why and how to fix?", "tier": "large"}
+{"q": "Design a feature store for real-time ML inference with point-in-time correctness", "tier": "large"}
+{"q": "Compare B-trees and LSM-trees for write-heavy workloads, including compaction and read amplification", "tier": "large"}
+{"q": "Find the time complexity of building a heap from an array and prove it is linear", "tier": "large"}
+{"q": "Architect a real-time collaborative text editor; compare OT and CRDTs", "tier": "large"}

@@ -1,0 +1,22 @@
+name: ci
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+      - run: pip install -r requirements-dev.txt
+      - name: Unit + API tests (offline, mock provider)
+        run: pytest -q
+      - name: Offline evals (router, cache, retrieval; no API cost)
+        run: |
+          python -m evals.router_eval
+          python -m evals.cache_eval
+          python -m evals.retrieval_eval

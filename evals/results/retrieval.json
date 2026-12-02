@@ -1,0 +1,66 @@
+{
+  "n": 38,
+  "k": 5,
+  "corpus": {
+    "karpathy/nanoGPT": {
+      "sha": "3adf61e154c3fe3fca428ad6bc3818b27a3b8291",
+      "files": 19,
+      "chunks": 59,
+      "index_seconds": 4.58
+    },
+    "karpathy/micrograd": {
+      "sha": "7bc720e951fe422b8f8814aa5aa1b64121d26b4c",
+      "files": 5,
+      "chunks": 28,
+      "index_seconds": 1.94
+    }
+  },
+  "embedder": "fastembed",
+  "modes": {
+    "bm25": {
+      "recall": 0.9473684210526315,
+      "symbol_recall": 0.7777777777777778,
+      "mrr": 0.7450292397660819,
+      "misses": [
+        {
+          "q": "How are training batches sampled from the binary token file?",
+          "want": [
+            "train.py"
+          ],
+          "got": [
+            "data/openwebtext/prepare.py",
+            "data/openwebtext/prepare.py",
+            "README.md"
+          ]
+        },
+        {
+          "q": "How is division supported on values?",
+          "want": [
+            "micrograd/engine.py"
+          ],
+          "got": [
+            "README.md",
+            "README.md"
+          ]
+        }
+      ]
+    },
+    "dense": {
+      "recall": 1.0,
+      "symbol_recall": 0.8888888888888888,
+      "mrr": 0.9210526315789473,
+      "misses": []
+    },
+    "hybrid": {
+      "recall": 1.0,
+      "symbol_recall": 0.8888888888888888,
+      "mrr": 0.9210526315789473,
+      "misses": []
+    }
+  },
+  "compression": {
+    "naive_tokens": 85959,
+    "compressed_tokens": 60594,
+    "reduction": 0.29508253935015527
+  }
+}

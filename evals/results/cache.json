@@ -1,0 +1,468 @@
+{
+  "n": 60,
+  "positives": 30,
+  "min_precision": 0.98,
+  "embedder": "fastembed",
+  "sweep": [
+    {
+      "threshold": 0.8,
+      "no_guard": {
+        "precision": 0.5454545454545454,
+        "recall": 1.0,
+        "tp": 30,
+        "fp": 25,
+        "fn": 0
+      },
+      "guard": {
+        "precision": 0.967741935483871,
+        "recall": 1.0,
+        "tp": 30,
+        "fp": 1,
+        "fn": 0
+      }
+    },
+    {
+      "threshold": 0.81,
+      "no_guard": {
+        "precision": 0.5454545454545454,
+        "recall": 1.0,
+        "tp": 30,
+        "fp": 25,
+        "fn": 0
+      },
+      "guard": {
+        "precision": 0.967741935483871,
+        "recall": 1.0,
+        "tp": 30,
+        "fp": 1,
+        "fn": 0
+      }
+    },
+    {
+      "threshold": 0.82,
+      "no_guard": {
+        "precision": 0.5454545454545454,
+        "recall": 1.0,
+        "tp": 30,
+        "fp": 25,
+        "fn": 0
+      },
+      "guard": {
+        "precision": 0.967741935483871,
+        "recall": 1.0,
+        "tp": 30,
+        "fp": 1,
+        "fn": 0
+      }
+    },
+    {
+      "threshold": 0.83,
+      "no_guard": {
+        "precision": 0.5660377358490566,
+        "recall": 1.0,
+        "tp": 30,
+        "fp": 23,
+        "fn": 0
+      },
+      "guard": {
+        "precision": 0.967741935483871,
+        "recall": 1.0,
+        "tp": 30,
+        "fp": 1,
+        "fn": 0
+      }
+    },
+    {
+      "threshold": 0.84,
+      "no_guard": {
+        "precision": 0.6,
+        "recall": 1.0,
+        "tp": 30,
+        "fp": 20,
+        "fn": 0
+      },
+      "guard": {
+        "precision": 0.967741935483871,
+        "recall": 1.0,
+        "tp": 30,
+        "fp": 1,
+        "fn": 0
+      }
+    },
+    {
+      "threshold": 0.85,
+      "no_guard": {
+        "precision": 0.625,
+        "recall": 1.0,
+        "tp": 30,
+        "fp": 18,
+        "fn": 0
+      },
+      "guard": {
+        "precision": 0.967741935483871,
+        "recall": 1.0,
+        "tp": 30,
+        "fp": 1,
+        "fn": 0
+      }
+    },
+    {
+      "threshold": 0.86,
+      "no_guard": {
+        "precision": 0.6382978723404256,
+        "recall": 1.0,
+        "tp": 30,
+        "fp": 17,
+        "fn": 0
+      },
+      "guard": {
+        "precision": 0.967741935483871,
+        "recall": 1.0,
+        "tp": 30,
+        "fp": 1,
+        "fn": 0
+      }
+    },
+    {
+      "threshold": 0.87,
+      "no_guard": {
+        "precision": 0.6444444444444445,
+        "recall": 0.9666666666666667,
+        "tp": 29,
+        "fp": 16,
+        "fn": 1
+      },
+      "guard": {
+        "precision": 0.9666666666666667,
+        "recall": 0.9666666666666667,
+        "tp": 29,
+        "fp": 1,
+        "fn": 1
+      }
+    },
+    {
+      "threshold": 0.88,
+      "no_guard": {
+        "precision": 0.6444444444444445,
+        "recall": 0.9666666666666667,
+        "tp": 29,
+        "fp": 16,
+        "fn": 1
+      },
+      "guard": {
+        "precision": 0.9666666666666667,
+        "recall": 0.9666666666666667,
+        "tp": 29,
+        "fp": 1,
+        "fn": 1
+      }
+    },
+    {
+      "threshold": 0.89,
+      "no_guard": {
+        "precision": 0.6829268292682927,
+        "recall": 0.9333333333333333,
+        "tp": 28,
+        "fp": 13,
+        "fn": 2
+      },
+      "guard": {
+        "precision": 1.0,
+        "recall": 0.9333333333333333,
+        "tp": 28,
+        "fp": 0,
+        "fn": 2
+      }
+    },
+    {
+      "threshold": 0.9,
+      "no_guard": {
+        "precision": 0.7297297297297297,
+        "recall": 0.9,
+        "tp": 27,
+        "fp": 10,
+        "fn": 3
+      },
+      "guard": {
+        "precision": 1.0,
+        "recall": 0.9,
+        "tp": 27,
+        "fp": 0,
+        "fn": 3
+      }
+    },
+    {
+      "threshold": 0.91,
+      "no_guard": {
+        "precision": 0.75,
+        "recall": 0.9,
+        "tp": 27,
+        "fp": 9,
+        "fn": 3
+      },
+      "guard": {
+        "precision": 1.0,
+        "recall": 0.9,
+        "tp": 27,
+        "fp": 0,
+        "fn": 3
+      }
+    },
+    {
+      "threshold": 0.92,
+      "no_guard": {
+        "precision": 0.75,
+        "recall": 0.8,
+        "tp": 24,
+        "fp": 8,
+        "fn": 6
+      },
+      "guard": {
+        "precision": 1.0,
+        "recall": 0.8,
+        "tp": 24,
+        "fp": 0,
+        "fn": 6
+      }
+    },
+    {
+      "threshold": 0.93,
+      "no_guard": {
+        "precision": 0.7142857142857143,
+        "recall": 0.6666666666666666,
+        "tp": 20,
+        "fp": 8,
+        "fn": 10
+      },
+      "guard": {
+        "precision": 1.0,
+        "recall": 0.6666666666666666,
+        "tp": 20,
+        "fp": 0,
+        "fn": 10
+      }
+    },
+    {
+      "threshold": 0.94,
+      "no_guard": {
+        "precision": 0.6818181818181818,
+        "recall": 0.5,
+        "tp": 15,
+        "fp": 7,
+        "fn": 15
+      },
+      "guard": {
+        "precision": 1.0,
+        "recall": 0.5,
+        "tp": 15,
+        "fp": 0,
+        "fn": 15
+      }
+    },
+    {
+      "threshold": 0.95,
+      "no_guard": {
+        "precision": 0.7222222222222222,
+        "recall": 0.43333333333333335,
+        "tp": 13,
+        "fp": 5,
+        "fn": 17
+      },
+      "guard": {
+        "precision": 1.0,
+        "recall": 0.43333333333333335,
+        "tp": 13,
+        "fp": 0,
+        "fn": 17
+      }
+    },
+    {
+      "threshold": 0.96,
+      "no_guard": {
+        "precision": 0.6666666666666666,
+        "recall": 0.26666666666666666,
+        "tp": 8,
+        "fp": 4,
+        "fn": 22
+      },
+      "guard": {
+        "precision": 1.0,
+        "recall": 0.26666666666666666,
+        "tp": 8,
+        "fp": 0,
+        "fn": 22
+      }
+    },
+    {
+      "threshold": 0.97,
+      "no_guard": {
+        "precision": 0.7777777777777778,
+        "recall": 0.23333333333333334,
+        "tp": 7,
+        "fp": 2,
+        "fn": 23
+      },
+      "guard": {
+        "precision": 1.0,
+        "recall": 0.23333333333333334,
+        "tp": 7,
+        "fp": 0,
+        "fn": 23
+      }
+    },
+    {
+      "threshold": 0.98,
+      "no_guard": {
+        "precision": 0.8,
+        "recall": 0.13333333333333333,
+        "tp": 4,
+        "fp": 1,
+        "fn": 26
+      },
+      "guard": {
+        "precision": 1.0,
+        "recall": 0.13333333333333333,
+        "tp": 4,
+        "fp": 0,
+        "fn": 26
+      }
+    },
+    {
+      "threshold": 0.99,
+      "no_guard": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "tp": 0,
+        "fp": 1,
+        "fn": 30
+      },
+      "guard": {
+        "precision": 1.0,
+        "recall": 0.0,
+        "tp": 0,
+        "fp": 0,
+        "fn": 30
+      }
+    }
+  ],
+  "no_guard": {
+    "threshold": 0.98,
+    "test": {
+      "precision": 0.6666666666666666,
+      "recall": 0.13333333333333333,
+      "false_hits": [
+        {
+          "a": "How do I convert a string to an int in Java?",
+          "b": "How do I convert an int to a string in Java?",
+          "similarity": 0.991
+        }
+      ],
+      "tp": 2,
+      "fp": 1,
+      "fn": 13
+    },
+    "all": {
+      "precision": 0.8,
+      "recall": 0.13333333333333333,
+      "false_hits": [
+        {
+          "a": "How do I convert a string to an int in Java?",
+          "b": "How do I convert an int to a string in Java?",
+          "similarity": 0.991
+        }
+      ],
+      "tp": 4,
+      "fp": 1,
+      "fn": 26
+    }
+  },
+  "guard": {
+    "threshold": 0.89,
+    "test": {
+      "precision": 1.0,
+      "recall": 0.9333333333333333,
+      "false_hits": [],
+      "tp": 14,
+      "fp": 0,
+      "fn": 1
+    },
+    "all": {
+      "precision": 1.0,
+      "recall": 0.9333333333333333,
+      "false_hits": [],
+      "tp": 28,
+      "fp": 0,
+      "fn": 2
+    }
+  },
+  "configured": {
+    "threshold": 0.9,
+    "no_guard": {
+      "precision": 0.7297297297297297,
+      "recall": 0.9,
+      "false_hits": [
+        {
+          "a": "What is 2+2?",
+          "b": "What is 2+3?",
+          "similarity": 0.938
+        },
+        {
+          "a": "How do I enable dark mode in VS Code?",
+          "b": "How do I disable dark mode in VS Code?",
+          "similarity": 0.98
+        },
+        {
+          "a": "How do I encrypt a file with GPG?",
+          "b": "How do I decrypt a file with GPG?",
+          "similarity": 0.942
+        },
+        {
+          "a": "How do I increase the heap size in Java?",
+          "b": "How do I decrease the heap size in Java?",
+          "similarity": 0.915
+        },
+        {
+          "a": "How do I sort a list in ascending order in Python?",
+          "b": "How do I sort a list in descending order in Python?",
+          "similarity": 0.942
+        },
+        {
+          "a": "How do I upload a file to S3?",
+          "b": "How do I download a file from S3?",
+          "similarity": 0.905
+        },
+        {
+          "a": "Why is my code not working?",
+          "b": "Why is my code working?",
+          "similarity": 0.954
+        },
+        {
+          "a": "Which Python versions does this library support?",
+          "b": "Which Python versions does this library not support?",
+          "similarity": 0.963
+        },
+        {
+          "a": "Explain closures in JavaScript",
+          "b": "Explain closures in Python",
+          "similarity": 0.961
+        },
+        {
+          "a": "How do I convert a string to an int in Java?",
+          "b": "How do I convert an int to a string in Java?",
+          "similarity": 0.991
+        }
+      ],
+      "tp": 27,
+      "fp": 10,
+      "fn": 3
+    },
+    "guard": {
+      "precision": 1.0,
+      "recall": 0.9,
+      "false_hits": [],
+      "tp": 27,
+      "fp": 0,
+      "fn": 3
+    }
+  }
+}

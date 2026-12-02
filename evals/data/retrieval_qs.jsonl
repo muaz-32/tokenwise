@@ -1,0 +1,38 @@
+{"repo": "karpathy/nanoGPT", "q": "How does the model sample new tokens one at a time at inference?", "file": "model.py", "symbol": "GPT.generate"}
+{"repo": "karpathy/nanoGPT", "q": "How is temperature and top-k applied when generating text?", "file": "model.py", "symbol": "GPT.generate"}
+{"repo": "karpathy/nanoGPT", "q": "Where is the causal mask applied in attention?", "file": "model.py", "symbol": "CausalSelfAttention"}
+{"repo": "karpathy/nanoGPT", "q": "Does it use flash attention?", "file": "model.py", "symbol": "CausalSelfAttention"}
+{"repo": "karpathy/nanoGPT", "q": "How are pretrained GPT-2 weights loaded from Hugging Face?", "file": "model.py", "symbol": "GPT.from_pretrained"}
+{"repo": "karpathy/nanoGPT", "q": "Which parameters get weight decay and which don't?", "file": "model.py", "symbol": "GPT.configure_optimizers"}
+{"repo": "karpathy/nanoGPT", "q": "How is model FLOPs utilization estimated?", "file": "model.py", "symbol": "GPT.estimate_mfu"}
+{"repo": "karpathy/nanoGPT", "q": "How are the weights initialized?", "file": "model.py", "symbol": "GPT._init_weights"}
+{"repo": "karpathy/nanoGPT", "q": "What hyperparameters define the model size, like number of layers and heads?", "file": "model.py", "symbol": "GPTConfig"}
+{"repo": "karpathy/nanoGPT", "q": "How is the context window shrunk for a smaller block size?", "file": "model.py", "symbol": "GPT.crop_block_size"}
+{"repo": "karpathy/nanoGPT", "q": "What does the feed-forward part of each transformer block look like?", "file": "model.py", "symbol": "MLP"}
+{"repo": "karpathy/nanoGPT", "q": "How is the learning rate warmup and cosine decay scheduled?", "file": "train.py", "symbol": "get_lr"}
+{"repo": "karpathy/nanoGPT", "q": "How are training batches sampled from the binary token file?", "file": "train.py", "symbol": "get_batch"}
+{"repo": "karpathy/nanoGPT", "q": "How is validation loss estimated during training?", "file": "train.py", "symbol": "estimate_loss"}
+{"repo": "karpathy/nanoGPT", "q": "How does distributed data parallel training get set up?", "file": "train.py", "symbol": null}
+{"repo": "karpathy/nanoGPT", "q": "How can I override config values from the command line?", "file": "configurator.py", "symbol": null}
+{"repo": "karpathy/nanoGPT", "q": "How do I generate samples from a trained checkpoint?", "file": "sample.py", "symbol": null}
+{"repo": "karpathy/nanoGPT", "q": "How is the Shakespeare dataset tokenized at the character level?", "file": "data/shakespeare_char/prepare.py", "symbol": null}
+{"repo": "karpathy/nanoGPT", "q": "How is OpenWebText downloaded and tokenized?", "file": "data/openwebtext/prepare.py", "symbol": null}
+{"repo": "karpathy/nanoGPT", "q": "What settings are used to finetune on Shakespeare?", "file": "config/finetune_shakespeare.py", "symbol": null}
+{"repo": "karpathy/nanoGPT", "q": "What batch size and learning rate reproduce GPT-2 124M?", "file": ["config/train_gpt2.py", "README.md"], "symbol": null}
+{"repo": "karpathy/micrograd", "q": "How does backpropagation order the nodes before computing gradients?", "file": "micrograd/engine.py", "symbol": "Value.backward"}
+{"repo": "karpathy/micrograd", "q": "How is the gradient of multiplication computed?", "file": "micrograd/engine.py", "symbol": "Value.__mul__"}
+{"repo": "karpathy/micrograd", "q": "How is the ReLU activation and its derivative implemented?", "file": "micrograd/engine.py", "symbol": "Value.relu"}
+{"repo": "karpathy/micrograd", "q": "How does raising a value to a power propagate gradients?", "file": "micrograd/engine.py", "symbol": "Value.__pow__"}
+{"repo": "karpathy/micrograd", "q": "How does a single neuron compute its output?", "file": "micrograd/nn.py", "symbol": "Neuron"}
+{"repo": "karpathy/micrograd", "q": "How do you reset all gradients to zero?", "file": "micrograd/nn.py", "symbol": "Module"}
+{"repo": "karpathy/micrograd", "q": "How is a multi-layer perceptron assembled from layers?", "file": "micrograd/nn.py", "symbol": "MLP"}
+{"repo": "karpathy/micrograd", "q": "How are the gradients checked against PyTorch?", "file": "test/test_engine.py", "symbol": null}
+{"repo": "karpathy/micrograd", "q": "How is division supported on values?", "file": "micrograd/engine.py", "symbol": "Value.__truediv__"}
+{"repo": "karpathy/nanoGPT", "q": "What does get_batch return?", "file": ["train.py", "bench.py"], "symbol": "get_batch"}
+{"repo": "karpathy/nanoGPT", "q": "Explain CausalSelfAttention.forward", "file": "model.py", "symbol": "CausalSelfAttention"}
+{"repo": "karpathy/nanoGPT", "q": "What is n_embd used for?", "file": "model.py", "symbol": null}
+{"repo": "karpathy/nanoGPT", "q": "What does crop_block_size do?", "file": "model.py", "symbol": "GPT.crop_block_size"}
+{"repo": "karpathy/nanoGPT", "q": "When is decay_lr false?", "file": ["train.py", "config/finetune_shakespeare.py"], "symbol": null}
+{"repo": "karpathy/micrograd", "q": "What does build_topo do inside backward?", "file": "micrograd/engine.py", "symbol": "Value.backward"}
+{"repo": "karpathy/micrograd", "q": "What is _backward on a Value?", "file": "micrograd/engine.py", "symbol": null}
+{"repo": "karpathy/micrograd", "q": "What does Layer.parameters return?", "file": "micrograd/nn.py", "symbol": "Layer"}

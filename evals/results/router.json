@@ -1,0 +1,57 @@
+{
+  "n": 30,
+  "accuracy": 0.8333333333333334,
+  "under_routing": 0.06666666666666667,
+  "over_routing": 0.1,
+  "confusion": {
+    "small": {
+      "small": 8,
+      "medium": 2,
+      "large": 0
+    },
+    "medium": {
+      "small": 1,
+      "medium": 8,
+      "large": 1
+    },
+    "large": {
+      "small": 0,
+      "medium": 1,
+      "large": 9
+    }
+  },
+  "blended_price_per_m": 0.29000000000000004,
+  "always_large_price_per_m": 0.52,
+  "price_reduction_vs_large": 0.4423076923076923,
+  "errors": [
+    {
+      "q": "Where is the learning rate set?",
+      "gold": "small",
+      "pred": "medium"
+    },
+    {
+      "q": "Which function computes the loss?",
+      "gold": "small",
+      "pred": "medium"
+    },
+    {
+      "q": "What is a race condition? Give a simple example",
+      "gold": "medium",
+      "pred": "large"
+    },
+    {
+      "q": "How do I set up a virtual environment and install requirements?",
+      "gold": "medium",
+      "pred": "small"
+    },
+    {
+      "q": "Evaluate the security risks of letting users upload arbitrary zip files to my server and how to mitigate each",
+      "gold": "large",
+      "pred": "medium"
+    }
+  ],
+  "dev_accuracy": 1.0,
+  "split": "test (held-out half; thresholds tuned on the other half)",
+  "embedder": "fastembed",
+  "seconds": 0.54
+}
