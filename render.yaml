@@ -1,0 +1,14 @@
+# Render blueprint: New > Blueprint > pick this repo. Builds the Dockerfile on
+# the free plan (512 MB RAM; sleeps after 15 min idle, ~1 min to wake).
+services:
+  - type: web
+    name: tokenwise
+    runtime: docker
+    plan: free
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: GROQ_API_KEY
+        sync: false   # Render asks for the value when the blueprint is applied
+      - key: GEMINI_API_KEY
+        sync: false   # optional fallback provider; leave blank to skip

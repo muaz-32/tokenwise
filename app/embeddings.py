@@ -30,10 +30,14 @@ def _normalise(m: np.ndarray) -> np.ndarray:
 
 
 class FastEmbedder(Embedder):
-    def __init__(self, model_name: str):
+    def __init__(self, model_name: str, batch_size: int = 32, threads: int | None = None):
         from fastembed import TextEmbedding
 
-        self._model = TextEmbedding(model_name)
+        # Peak memory scales with batch size (attention over 512-token chunks):
+        # batch 32 peaks near 1 GB, batch 1 on one thread near 270 MB, and on a
+        # single vCPU batching buys almost no speed. Small hosts should use 1.
+        self._model = TextEmbedding(model_name, threads=threads)
+        self._batch_size = batch_size
         self._lock = threading.Lock()  # ONNX session is shared; keep calls serialised
         self.dim = int(self.embed(["warmup"]).shape[1])
 
@@ -41,7 +45,7 @@ class FastEmbedder(Embedder):
         if not texts:
             return np.zeros((0, getattr(self, "dim", 384)), dtype=np.float32)
         with self._lock:
-            vecs = np.array(list(self._model.embed(texts, batch_size=32)), dtype=np.float32)
+            vecs = np.array(list(self._model.embed(texts, batch_size=self._batch_size)), dtype=np.float32)
         return _normalise(vecs)
 
 
@@ -68,7 +72,7 @@ class HashEmbedder(Embedder):
         return _normalise(out)
 
 
-def make_embedder(kind: str, model_name: str) -> Embedder:
+def make_embedder(kind: str, model_name: str, batch_size: int = 32, threads: int | None = None) -> Embedder:
     if kind == "hash":
         return HashEmbedder()
-    return FastEmbedder(model_name)
+    return FastEmbedder(model_name, batch_size=batch_size, threads=threads)

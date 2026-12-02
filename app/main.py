@@ -29,7 +29,7 @@ EVAL_RESULTS = Path(__file__).parent.parent / "evals" / "results"
 async def lifespan(app: FastAPI):
     s = get_settings()
     db = Database(s.data_dir / "tokenwise.db")
-    gw = Gateway(s, db, make_embedder(s.embedder, s.embedding_model))
+    gw = Gateway(s, db, make_embedder(s.embedder, s.embedding_model, s.embed_batch_size, s.embed_threads))
     app.state.gw = gw
     log.info("gateway ready (demo_mode=%s, models=%s)", gw.demo_mode, [m.id for m in gw.available_models()])
     for repo in filter(None, (r.strip() for r in s.preload_repos.split(","))):

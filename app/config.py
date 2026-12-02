@@ -22,6 +22,9 @@ class Settings(BaseSettings):
     # deterministic embedder used by the test-suite and offline CI.
     embedder: str = "fastembed"
     embedding_model: str = "BAAI/bge-small-en-v1.5"
+    # Lower both on small hosts (the Docker image uses 1 and 1 to fit in 512 MB).
+    embed_batch_size: int = 32
+    embed_threads: int | None = None
 
     # Model used as the "what if we sent everything to a frontier model" baseline.
     baseline_model: str = "claude-opus-5-5"

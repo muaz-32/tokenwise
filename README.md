@@ -109,13 +109,15 @@ python -m evals.retrieval_eval          # BM25 vs dense vs hybrid (downloads pin
 python -m evals.cost_quality_eval       # live: quality retained vs premium (needs a key)
 ```
 
-## Deploy free on Hugging Face Spaces
+## Deploy
 
-1. Create a new Space with **SDK: Docker**.
-2. Push this repo to it. The front-matter at the top of this README configures the Space.
-3. In **Settings → Variables and secrets**, add `GROQ_API_KEY`. Optionally add `GEMINI_API_KEY` as a fallback provider.
+The app is one Docker image that fits in **512 MB of RAM** (peak 344 MB measured with both demo repos indexed), so it runs on free container tiers.
 
-The Docker image includes the embedding model, so the Space doesn't download it on startup. SQLite lives in `/tmp`, so the cache and stats reset whenever the Space restarts. That's fine for a demo; point `DATA_DIR` at persistent storage to keep them.
+**Render (free):** in the Render dashboard choose **New → Blueprint** and pick this repo. [`render.yaml`](render.yaml) configures a free Docker web service; Render asks for `GROQ_API_KEY` (and optionally `GEMINI_API_KEY`) when you apply it. Free services sleep after 15 minutes idle, so the first visit after a quiet spell takes about a minute.
+
+**Hugging Face Spaces:** Docker Spaces now need a PRO account. Create a Space with **SDK: Docker**, push this repo to it (the front-matter at the top of this README configures it), and add `GROQ_API_KEY` under **Settings → Variables and secrets**.
+
+The image includes the embedding model, so it isn't downloaded on startup, and it embeds one chunk at a time (`EMBED_BATCH_SIZE=1`) to keep peak memory low. Batch 32 peaks near 1 GB, and on a single vCPU batching buys almost no speed. SQLite lives in `/tmp`, so the cache and stats reset on every restart. That's fine for a demo; point `DATA_DIR` at persistent storage to keep them.
 
 ## Project layout
 

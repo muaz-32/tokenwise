@@ -3,7 +3,9 @@ FROM python:3.13-slim
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
     FASTEMBED_CACHE_PATH=/opt/models \
-    DATA_DIR=/tmp/tokenwise
+    DATA_DIR=/tmp/tokenwise \
+    EMBED_BATCH_SIZE=1 \
+    EMBED_THREADS=1
 
 WORKDIR /app
 COPY requirements.txt .
@@ -16,8 +18,9 @@ RUN python -c "from fastembed import TextEmbedding; TextEmbedding('BAAI/bge-smal
 COPY app ./app
 COPY evals ./evals
 
-# Hugging Face Spaces runs containers as uid 1000 and expects port 7860.
+# Runs as uid 1000 (what Hugging Face Spaces expects). Listens on $PORT when the
+# host sets one (Render, Koyeb, Cloud Run), else 7860 (Hugging Face).
 RUN useradd -m -u 1000 user
 USER user
 EXPOSE 7860
-CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "7860", "--proxy-headers", "--forwarded-allow-ips", "*"]
+CMD ["sh", "-c", "exec uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-7860} --proxy-headers --forwarded-allow-ips '*'"]
