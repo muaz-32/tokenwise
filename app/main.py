@@ -61,6 +61,7 @@ class AskBody(BaseModel):
     question: str = Field(..., max_length=8000)
     repo: str | None = None
     mode: str = "auto"
+    cache_scope: str | None = Field(None, max_length=32)
 
 
 class PreviewBody(BaseModel):
@@ -99,7 +100,7 @@ async def ask(body: AskBody, request: Request):
     """One JSON response (for scripts/curl). The UI uses /api/ask/stream."""
     gw: Gateway = request.app.state.gw
     try:
-        return await gw.ask(body.question, body.repo or None, body.mode, client_ip(request))
+        return await gw.ask(body.question, body.repo or None, body.mode, client_ip(request), body.cache_scope)
     except (ValueError, RepoError) as e:
         raise HTTPException(400, str(e))
     except StreamFailed as e:
@@ -114,7 +115,7 @@ def _sse(event: dict) -> str:
 async def ask_stream(body: AskBody, request: Request):
     """Server-Sent Events: pipeline stages, answer tokens, then the full trace."""
     gw: Gateway = request.app.state.gw
-    events = gw.ask_stream(body.question, body.repo or None, body.mode, client_ip(request))
+    events = gw.ask_stream(body.question, body.repo or None, body.mode, client_ip(request), body.cache_scope)
     try:
         # Prime the generator: validation and rate limits raise before the first
         # event, so they still become normal 400/429 responses instead of a stream.

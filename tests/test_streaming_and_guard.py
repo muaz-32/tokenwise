@@ -73,6 +73,16 @@ def test_cache_hit_streams_without_model_stage(gateway):
     assert events[-1]["trace"]["cache"]["status"] == "exact"
 
 
+def test_cache_scope_isolates_namespaces(gateway):
+    asyncio.run(gateway.ask("What is the capital of Peru?"))
+    scoped = asyncio.run(gateway.ask("What is the capital of Peru?", cache_scope="exp-1"))
+    assert scoped["trace"]["cache"]["status"] == "miss"  # a fresh scope starts empty
+    again = asyncio.run(gateway.ask("what is the capital of peru", cache_scope="exp-1"))
+    assert again["trace"]["cache"]["status"] == "exact"  # ...and caches within itself
+    with pytest.raises(ValueError):
+        asyncio.run(gateway.ask("hi", cache_scope="no spaces allowed"))
+
+
 class FlakyProvider:
     """Streams half an answer, then dies — the classic mid-stream failure."""
 

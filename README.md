@@ -19,6 +19,7 @@ TokenWise sits in front of several LLMs and makes every request as cheap as it c
 - **Chat with any GitHub repo.** Answers are grounded in the repo's code, using embedding search (plus BM25 when the question names code) with `file:line` citations.
 - **Context compression.** Retrieved code is trimmed before the prompt is sent, so you pay for fewer input tokens.
 - **Live savings dashboard.** Shows the actual spend against sending everything to a frontier model (Claude Opus 5.5), split by which optimisation saved the money.
+- **One-click experiments.** Scripted question pairs show each technique at work: a reworded question served from cache, the guard rejecting "string to int" vs "int to string", trivia vs system design routed to different tiers, and a cited answer about nanoGPT. Each run uses its own empty cache scope, so the effect shows every time.
 
 The demo runs entirely on **free tiers**, using Groq for inference and local ONNX embeddings. Every request is still costed at the providers' **paid list prices**, so the dashboard numbers reflect what a real production bill would be.
 
@@ -100,7 +101,7 @@ uvicorn app.main:app --port 7860
 
 Without any API key the app runs in **demo mode**: answers come from a mock model, but caching, routing, retrieval and cost accounting are all real.
 
-The UI uses `POST /api/ask/stream` (Server-Sent Events: `stage`, `delta`, `reset`, `done`, `error`). `POST /api/ask` returns the same result as one JSON object for scripts.
+The UI uses `POST /api/ask/stream` (Server-Sent Events: `stage`, `delta`, `reset`, `done`, `error`). `POST /api/ask` returns the same result as one JSON object for scripts. Both accept an optional `cache_scope` (1–32 letters, digits or dashes) that gives the caller a separate cache namespace.
 
 ```bash
 pytest -q                               # 48 tests, offline

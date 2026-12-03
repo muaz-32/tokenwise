@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import asyncio
 import logging
+import re
 import time
 from collections import OrderedDict
 from collections.abc import AsyncIterator
@@ -33,6 +34,8 @@ from .rag.index import RepoIndex, build_index, set_repo_status
 from .ratelimit import DailyBudget, RateLimited, SlidingWindow
 from .router import ComplexityRouter
 from .tokens import estimate_tokens
+
+_SCOPE = re.compile(r"[A-Za-z0-9-]{1,32}")
 
 log = logging.getLogger("tokenwise")
 
@@ -215,8 +218,8 @@ class Gateway:
 
     # ---------------------------------------------------------------- ask
     async def ask(self, question: str, repo_id: str | None = None, mode: str = "auto",
-                  client_ip: str = "local") -> dict:
-        async for ev in self.ask_stream(question, repo_id, mode, client_ip):
+                  client_ip: str = "local", cache_scope: str | None = None) -> dict:
+        async for ev in self.ask_stream(question, repo_id, mode, client_ip, cache_scope):
             if ev["type"] == "done":
                 return {k: ev[k] for k in ("answer", "citations", "trace")}
             if ev["type"] == "error":
@@ -224,7 +227,7 @@ class Gateway:
         raise StreamFailed("stream ended unexpectedly", 500)
 
     async def ask_stream(self, question: str, repo_id: str | None = None, mode: str = "auto",
-                         client_ip: str = "local") -> AsyncIterator[dict]:
+                         client_ip: str = "local", cache_scope: str | None = None) -> AsyncIterator[dict]:
         # Validation and rate limits raise *before* the first event, so the HTTP
         # layer can still turn them into proper 400/429 responses.
         t_start = time.perf_counter()
@@ -235,6 +238,10 @@ class Gateway:
             raise ValueError(f"Question is too long (max {self.s.max_question_chars} characters)")
         if mode not in MODES:
             raise ValueError(f"mode must be one of {MODES}")
+        # A scope gives a caller its own empty cache namespace (the UI's guided
+        # experiments use one per run, so "miss, then hit" shows every time).
+        if cache_scope is not None and not _SCOPE.fullmatch(cache_scope):
+            raise ValueError("cache_scope must be 1-32 letters, digits or dashes")
         index = None
         if repo_id:
             repo_id = parse_repo(repo_id)
@@ -250,7 +257,7 @@ class Gateway:
         trace["embed_ms"] = round((time.perf_counter() - t0) * 1000, 1)
 
         # 1) cache ------------------------------------------------------------
-        ns = f"{repo_id or '_'}|{mode}"
+        ns = f"{repo_id or '_'}|{mode}" + (f"|{cache_scope}" if cache_scope else "")
         t0 = time.perf_counter()
         look = self.cache.lookup(ns, question, qvec)
         lookup_ms = round((time.perf_counter() - t0) * 1000, 2)

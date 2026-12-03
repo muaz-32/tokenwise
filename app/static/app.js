@@ -13,7 +13,7 @@ const el = (tag, props = {}, ...children) => {
   return n;
 };
 
-const state = { config: null, traces: new Map(), selected: null, charts: {}, busy: false };
+const state = { config: null, traces: new Map(), selected: null, charts: {}, busy: false, running: false, tracePlaceholder: "" };
 
 // ------------------------------------------------------------------ helpers
 async function api(path, opts = {}) {
@@ -103,6 +103,95 @@ const REPO_EXAMPLES = [
   "How would you add a KV cache to the attention implementation? Show code",
 ];
 
+// Guided experiments: each runs a scripted pair of questions in its own fresh
+// cache scope, so the effect it demonstrates shows up on every run.
+const EXPERIMENTS = [
+  {
+    title: "The semantic cache",
+    blurb: "Ask a question, then the same thing in other words. The second answer comes from cache, for $0.",
+    source: "",
+    steps: [
+      { q: "How do I undo my last git commit?", note: "A fresh question. The cache misses, so the router picks a model and the call is paid for." },
+      { q: "how can I undo the last commit in git", note: "The same question, reworded. Watch the trace for a semantic cache hit: no model call, $0." },
+    ],
+  },
+  {
+    title: "The cache guard",
+    blurb: "To embeddings, “string to int” and “int to string” are 99% alike. The guard refuses to let them share an answer.",
+    source: "",
+    steps: [
+      { q: "How do I convert a string to an int in Python?", note: "This question gets answered and cached." },
+      { q: "How do I convert an int to a string in Python?", note: "Its mirror image scores 0.99 similarity, above the cache threshold. Watch the guard reject the match." },
+    ],
+  },
+  {
+    title: "Complexity routing",
+    blurb: "A trivia question and a system-design question go to different model tiers, and are priced accordingly.",
+    source: "",
+    steps: [
+      { q: "What is the capital of Australia?", note: "An easy lookup. Expect the small, cheapest tier." },
+      { q: "Design a rate limiter for a public API serving 50k requests/second; discuss the trade-offs", note: "Open-ended design with trade-offs. Expect the large tier." },
+    ],
+  },
+  {
+    title: "Chat with a codebase",
+    blurb: "Ask about Karpathy's nanoGPT. The answer cites exact files and lines, found by hybrid retrieval.",
+    source: "karpathy/nanogpt",
+    steps: [
+      { q: "How is the learning rate warmup and cosine decay scheduled?", note: "Retrieval finds the relevant code, compression trims it, and the answer cites file:line." },
+    ],
+  },
+];
+
+function renderExperiments() {
+  const box = $("#experiments");
+  if (box) {
+    box.replaceChildren(...EXPERIMENTS.map((x, i) => el("button", { class: "experiment", type: "button", onclick: () => runExperiment(x) },
+      el("span", { class: "n", text: String(i + 1).padStart(2, "0") }),
+      el("span", { class: "t", text: x.title }),
+      el("span", { class: "d", text: x.blurb }),
+      el("span", { class: "go", text: x.steps.length > 1 ? `Run · ${x.steps.length} questions →` : "Run →" }))));
+  }
+  $("#exp-strip-links").replaceChildren(...EXPERIMENTS.map((x) =>
+    el("button", { type: "button", text: x.title.replace(/^The /, "").replace(/^./, (c) => c.toUpperCase()), onclick: () => runExperiment(x) })));
+}
+
+function setExperimentsDisabled(off) {
+  document.querySelectorAll(".experiment, #exp-strip-links button").forEach((b) => (b.disabled = off));
+}
+
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+async function runExperiment(x) {
+  if (state.busy || state.running) return;
+  const sel = $("#source");
+  if (x.source && ![...sel.options].some((o) => o.value === x.source && !o.disabled)) {
+    $("#empty-state")?.remove();
+    $("#messages").append(el("div", { class: "msg bot error", text: `${x.source} is still being indexed. Try again in a minute.` }));
+    return;
+  }
+  state.running = true;
+  setExperimentsDisabled(true);
+  sel.value = x.source;
+  renderExamples();
+  document.querySelector('input[name="mode"][value="auto"]').checked = true;
+  const scope = `exp-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
+  try {
+    for (const [i, s] of x.steps.entries()) {
+      $("#empty-state")?.remove();
+      $("#messages").append(el("div", { class: "msg note" },
+        el("b", { text: x.steps.length > 1 ? `${x.title} · step ${i + 1} of ${x.steps.length}` : x.title }), s.note));
+      $("#question").value = s.q;
+      const ok = await ask({ scope });
+      if (!ok) break;
+      if (i < x.steps.length - 1) await sleep(900);
+    }
+  } finally {
+    state.running = false;
+    setExperimentsDisabled(false);
+  }
+}
+
 function renderExamples() {
   const box = $("#examples");
   if (!box) return;
@@ -118,12 +207,12 @@ async function loadConfig() {
   state.config = cfg;
   const badge = $("#mode-badge");
   if (cfg.demo_mode) {
-    badge.textContent = "Demo mode · mock models";
+    badge.replaceChildren("Demo", el("span", { class: "badge-detail", text: " mode · mock models" }));
     badge.className = "badge demo";
     badge.title = "No provider API key configured: answers come from a mock model, but routing, caching, retrieval and cost accounting are real.";
   } else {
     const providers = [...new Set(cfg.models.map((m) => m.provider))];
-    badge.textContent = `Live · ${providers.join(" + ")}`;
+    badge.replaceChildren("Live", el("span", { class: "badge-detail", text: ` · ${providers.join(" + ")}` }));
     badge.className = "badge live";
   }
   document.querySelectorAll(".baseline-name").forEach((n) => (n.textContent = cfg.baseline.label));
@@ -206,6 +295,13 @@ function initComposer() {
     }, 350);
   });
   $("#ask-form").addEventListener("submit", (e) => { e.preventDefault(); ask(); });
+  document.addEventListener("keydown", (e) => {
+    if (e.key !== "/" || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (e.target.closest("input, textarea, select, [contenteditable]")) return;
+    if ($("#tab-playground").hidden) return;
+    e.preventDefault();
+    q.focus();
+  });
 }
 
 function selectMessage(id) {
@@ -256,14 +352,15 @@ function citeLinks(repo, citations) {
       target: "_blank", rel: "noopener noreferrer", text: `${c.path}:${c.start}` })));
 }
 
-async function ask() {
-  if (state.busy) return;
+async function ask(opts = {}) {
+  if (state.busy) return false;
   const q = $("#question");
   const question = q.value.trim();
-  if (!question) return;
+  if (!question) return false;
   const repo = $("#source").value;
   const mode = document.querySelector('input[name="mode"]:checked').value;
   $("#empty-state")?.remove();
+  $("#exp-strip").hidden = false;
   const box = $("#messages");
   box.append(el("div", { class: "msg user", text: question }));
   const id = String(Date.now());
@@ -277,6 +374,8 @@ async function ask() {
   $("#route-preview").textContent = "";
   state.busy = true;
   $("#send").disabled = true;
+  setExperimentsDisabled(true);
+  let ok = false;
 
   // Live trace: filled stage by stage as events arrive.
   const live = { mode, repo: repo || null, live: true };
@@ -293,7 +392,7 @@ async function ask() {
   const refreshTrace = () => { if (state.selected === id) renderTrace(state.traces.get(id)); };
 
   try {
-    await streamAsk({ question, repo: repo || null, mode }, (ev) => {
+    await streamAsk({ question, repo: repo || null, mode, cache_scope: opts.scope || null }, (ev) => {
       if (ev.type === "stage") {
         if (ev.stage === "model") live.model = ev.data;
         else live[ev.stage] = ev.data;
@@ -316,13 +415,14 @@ async function ask() {
         const saved = t.cost.baseline - t.cost.actual;
         const meta = el("div", { class: "meta" }, costTag(t),
           el("span", { text: t.model?.label || "" }),
-          el("span", { text: `· ${usd(t.cost.actual)}` }),
-          el("span", { text: `· saved ${savedPct(t.cost)}` }),
-          el("span", { text: `· first token ${ms(t.ttft_ms)}` }),
-          el("span", { text: `· total ${ms(t.latency_ms)}` }));
+          el("span", { text: usd(t.cost.actual) }),
+          el("span", { class: "saved", text: `saved ${savedPct(t.cost)}` }),
+          el("span", { text: `first token ${ms(t.ttft_ms)}` }),
+          el("span", { text: `total ${ms(t.latency_ms)}` }));
         pending.append(...[citeLinks(t.repo, ev.citations), meta].filter(Boolean));
         refreshTrace();
         loadStats();
+        ok = true;
       } else if (ev.type === "error") {
         throw new Error(ev.message);
       }
@@ -336,8 +436,10 @@ async function ask() {
     if (frame) cancelAnimationFrame(frame);
     state.busy = false;
     $("#send").disabled = false;
+    if (!state.running) setExperimentsDisabled(false);
     box.scrollTop = box.scrollHeight;
   }
+  return ok;
 }
 
 // ------------------------------------------------------------------ trace panel
@@ -357,16 +459,16 @@ function waiting(title) {
 
 function renderTrace(t) {
   const root = $("#trace");
+  if (!t) { root.innerHTML = state.tracePlaceholder; return; }
   root.replaceChildren(el("h3", { text: "Under the hood" }));
-  if (!t) return;
   if (!t.cache) { root.append(waiting("Semantic cache")); return; }
   const hit = t.cache.status !== "miss";
 
   // 1. cache
   const c0 = t.cache;
-  const rejected = (c0.rejected || []).map((r) => el("li", { class: "fail",
+  const rejected = (c0.rejected || []).map((r) => el("li", { class: "guarded",
     text: `Rejected a ${r.similarity.toFixed(3)} match “${r.question}”: ${r.reason}` }));
-  root.append(step(["Semantic cache", el("span", { class: `tag ${hit ? "cache" : "small"}`, text: hit ? c0.status + " hit" : "miss" })], hit,
+  root.append(step(["Semantic cache", el("span", { class: `tag ${hit ? "cache" : "miss"}`, text: hit ? c0.status + " hit" : "miss" })], hit,
     hit
       ? kv([["similarity", c0.similarity.toFixed(3)], ["matched", `“${c0.matched}”`], ["model calls", "0"]])
       : el("span", { text: c0.nearest == null
@@ -494,7 +596,8 @@ function drawCharts(s, redraw) {
   if (!window.Chart) return;
   const text = cssVar("--muted"), grid = cssVar("--border");
   Chart.defaults.color = text;
-  Chart.defaults.font.family = "Inter, system-ui, sans-serif";
+  Chart.defaults.font.family = cssVar("--sans");
+  Chart.defaults.font.size = 12;
   if (redraw) { Object.values(state.charts).forEach((c) => c.destroy()); state.charts = {}; }
 
   const labels = s.series.map((_, i) => i + 1);
@@ -503,8 +606,8 @@ function drawCharts(s, redraw) {
   const costData = {
     labels,
     datasets: [
-      { label: `Baseline (${s.baseline_model})`, data: base, borderColor: cssVar("--large"), backgroundColor: "transparent", borderDash: [5, 4], tension: 0.25, pointRadius: 2 },
-      { label: "TokenWise actual", data: actual, borderColor: cssVar("--accent"), backgroundColor: cssVar("--accent-soft"), fill: true, tension: 0.25, pointRadius: 2 },
+      { label: `Baseline (${s.baseline_model})`, data: base, borderColor: cssVar("--baseline"), backgroundColor: "transparent", borderDash: [5, 4], borderWidth: 1.5, tension: 0.25, pointRadius: 0 },
+      { label: "TokenWise actual", data: actual, borderColor: cssVar("--accent"), backgroundColor: cssVar("--accent-soft"), fill: true, borderWidth: 2, tension: 0.25, pointRadius: 0 },
     ],
   };
   if (state.charts.cost) { state.charts.cost.data = costData; state.charts.cost.update(); }
@@ -520,12 +623,12 @@ function drawCharts(s, redraw) {
 
   const order = ["cache", "small", "medium", "large", "premium"];
   const present = order.filter((k) => s.tiers[k]);
-  const tierData = { labels: present, datasets: [{ data: present.map((k) => s.tiers[k]), backgroundColor: present.map((k) => cssVar(`--${k}`)), borderWidth: 0 }] };
+  const tierData = { labels: present, datasets: [{ data: present.map((k) => s.tiers[k]), backgroundColor: present.map((k) => cssVar(`--${k}`)), borderColor: cssVar("--surface"), borderWidth: 2 }] };
   if (state.charts.tiers) { state.charts.tiers.data = tierData; state.charts.tiers.update(); }
   else {
     state.charts.tiers = new Chart($("#chart-tiers"), {
       type: "doughnut", data: tierData,
-      options: { maintainAspectRatio: false, cutout: "62%", plugins: { legend: { position: "right" } } },
+      options: { maintainAspectRatio: false, cutout: "68%", plugins: { legend: { position: "right", labels: { boxWidth: 10, boxHeight: 10 } } } },
     });
   }
 }
@@ -568,11 +671,13 @@ async function loadEvals() {
 
 // ------------------------------------------------------------------ boot
 (async function boot() {
+  state.tracePlaceholder = $("#trace").innerHTML;
   initTheme();
   initTabs();
   initComposer();
   initRepoForm();
   renderExamples();
+  renderExperiments();
   try {
     await loadConfig();
     const repos = await loadRepos();
