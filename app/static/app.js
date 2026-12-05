@@ -68,9 +68,8 @@ function initTheme() {
   try { saved = localStorage.getItem("tw-theme"); } catch { /* storage blocked */ }
   if (saved) document.documentElement.dataset.theme = saved;
   $("#theme-toggle").addEventListener("click", () => {
-    const dark = document.documentElement.dataset.theme
-      ? document.documentElement.dataset.theme === "dark"
-      : matchMedia("(prefers-color-scheme: dark)").matches;
+    // Dark is the designed default; light is opt-in via this toggle.
+    const dark = document.documentElement.dataset.theme !== "light";
     const next = dark ? "light" : "dark";
     document.documentElement.dataset.theme = next;
     try { localStorage.setItem("tw-theme", next); } catch { /* ignore */ }
@@ -596,7 +595,7 @@ function drawCharts(s, redraw) {
   if (!window.Chart) return;
   const text = cssVar("--muted"), grid = cssVar("--border");
   Chart.defaults.color = text;
-  Chart.defaults.font.family = cssVar("--sans");
+  Chart.defaults.font.family = cssVar("--mono");
   Chart.defaults.font.size = 12;
   if (redraw) { Object.values(state.charts).forEach((c) => c.destroy()); state.charts = {}; }
 

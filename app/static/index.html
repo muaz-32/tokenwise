@@ -5,12 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>TokenWise — cost-aware LLM gateway</title>
   <meta name="description" content="An LLM gateway that routes each prompt to the cheapest capable model, caches semantically, compresses RAG context, and shows the savings live." />
-  <meta name="theme-color" content="#f6f3ec" media="(prefers-color-scheme: light)" />
-  <meta name="theme-color" content="#14130f" media="(prefers-color-scheme: dark)" />
-  <link rel="preload" href="/static/fonts/newsreader-latin-opsz-normal.woff2" as="font" type="font/woff2" crossorigin />
-  <link rel="preload" href="/static/fonts/ibm-plex-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
-  <link rel="stylesheet" href="/static/styles.css?v=10" />
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='4' fill='%231c1a17'/><text x='16' y='24' text-anchor='middle' font-family='Georgia,serif' font-size='22' font-weight='700' fill='%23f6f3ec'>T</text></svg>" />
+  <meta name="theme-color" content="#0b0d10" />
+  <link rel="preload" href="/static/fonts/geist-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="/static/fonts/jetbrains-mono-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="/static/styles.css?v=12" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%230b0d10'/><path d='M10 9l8 7-8 7' stroke='%23f5a524' stroke-width='3.2' fill='none' stroke-linecap='round' stroke-linejoin='round'/><path d='M19 23h5' stroke='%23e4e8ee' stroke-width='3.2' stroke-linecap='round'/></svg>" />
 </head>
 <body>
   <a class="skip" href="#question">Skip to the question box</a>
@@ -204,7 +203,7 @@
 
   <footer class="foot">
     <div class="foot-inner">
-      <span><b>TokenWise</b> · FastAPI, fastembed, NumPy, SQLite · Set in Newsreader and IBM Plex</span>
+      <span><b>TokenWise</b> · FastAPI, fastembed, NumPy, SQLite · Set in Geist and JetBrains Mono</span>
       <a href="#" id="repo-link" target="_blank" rel="noopener">Source on GitHub ↗</a>
     </div>
   </footer>
@@ -212,6 +211,6 @@
   <script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
-  <script src="/static/app.js?v=6"></script>
+  <script src="/static/app.js?v=7"></script>
 </body>
 </html>
