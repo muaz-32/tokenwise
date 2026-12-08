@@ -1,0 +1,456 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>How TokenWise works: semantic caching, model routing and code RAG explained</title>
+  <meta name="description" content="A plain-English guide to how TokenWise cuts LLM API costs: a semantic cache with a guard against look-alike questions, a free complexity router that picks the cheapest capable model, and code retrieval that sends only the context a model needs, with measured results." />
+  <link rel="canonical" href="{{BASE_URL}}/how-it-works" />
+  <meta name="robots" content="index, follow, max-image-preview:large" />
+  <meta name="author" content="{{AUTHOR_NAME}}" />
+  <meta name="theme-color" content="#0b0d10" />
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="TokenWise" />
+  <meta property="og:title" content="How TokenWise works: semantic caching, model routing and code RAG explained" />
+  <meta property="og:description" content="A plain-English guide to how TokenWise cuts LLM API costs: a semantic cache with a guard against look-alike questions, a free complexity router that picks the cheapest capable model, and code retrieval that sends only the context a model needs, with measured results." />
+  <meta property="og:url" content="{{BASE_URL}}/how-it-works" />
+  <meta property="og:image" content="{{BASE_URL}}/static/img/og.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="How TokenWise works: semantic caching, model routing and code RAG explained" />
+  <meta name="twitter:description" content="A plain-English guide to how TokenWise cuts LLM API costs: a semantic cache with a guard against look-alike questions, a free complexity router that picks the cheapest capable model, and code retrieval that sends only the context a model needs, with measured results." />
+  <meta name="twitter:image" content="{{BASE_URL}}/static/img/og.png" />
+  {{VERIFY_META}}
+  <link rel="icon" href="/static/img/favicon.svg" type="image/svg+xml" />
+  <link rel="icon" href="/favicon.ico" sizes="48x48" />
+  <link rel="apple-touch-icon" href="/static/img/apple-touch-icon.png" />
+  <link rel="alternate" type="text/markdown" href="/llms.txt" title="TokenWise summary for language models" />
+  <link rel="preload" href="/static/fonts/geist-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="/static/styles.css?v=14" />
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "TechArticle",
+      "@id": "{{BASE_URL}}/how-it-works#article",
+      "headline": "How TokenWise works: semantic caching, model routing and code RAG explained",
+      "description": "A plain-English guide to how TokenWise cuts LLM API costs: a semantic cache with a guard against look-alike questions, a free complexity router that picks the cheapest capable model, and code retrieval that sends only the context a model needs, with measured results.",
+      "url": "{{BASE_URL}}/how-it-works",
+      "image": "{{BASE_URL}}/static/img/og.png",
+      "inLanguage": "en",
+      "datePublished": "2026-12-09",
+      "dateModified": "{{UPDATED}}",
+      "author": {
+        "@type": "Person",
+        "name": "{{AUTHOR_NAME}}",
+        "url": "{{AUTHOR_URL}}"
+      },
+      "about": [
+        "LLM gateway",
+        "Semantic caching",
+        "Model routing",
+        "Retrieval-augmented generation",
+        "LLM cost optimization"
+      ],
+      "isPartOf": {
+        "@id": "{{BASE_URL}}/#website"
+      }
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "TokenWise",
+          "item": "{{BASE_URL}}/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "How it works",
+          "item": "{{BASE_URL}}/how-it-works"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "{{BASE_URL}}/how-it-works#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "What is an LLM gateway?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "An LLM gateway is a layer between an application and AI model providers. The application sends every request to the gateway instead of straight to a provider, and the gateway can cache answers, choose which model handles each request, retry on another provider when one fails, enforce limits, and record what each request cost."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What is semantic caching for LLMs?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Semantic caching stores past questions with their answers and reuses an answer when a new question means the same thing, even if it is worded differently. Each question is turned into an embedding, a list of numbers that represents its meaning, and a new question that is close enough to a stored one gets the stored answer without calling a model."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What is LLM model routing?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Model routing sends each request to a different model depending on how hard it is. Simple requests go to small, cheap models and complex ones to larger, more capable models, so you only pay frontier-model prices when a request needs one. TokenWise routes using a free difficulty score, without calling a model to decide."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What is retrieval-augmented generation (RAG)?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "RAG means looking up relevant information first and giving it to the model along with the question, like an open-book exam. For a codebase, TokenWise retrieves the few functions that relate to the question, so the model can answer about code it was never trained on and cite the exact files and lines."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What is Reciprocal Rank Fusion?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Reciprocal Rank Fusion merges several ranked result lists by adding up 1 / (60 + rank) for each item across the lists. Items that several searches rank highly rise to the top. It uses ranks rather than raw scores, so keyword search and embedding search can be combined without calibrating their scores against each other."
+          }
+        }
+      ]
+    }
+  ]
+}
+  </script>
+  <script>try { const t = localStorage.getItem("tw-theme"); if (t) document.documentElement.dataset.theme = t; } catch {}</script>
+</head>
+<body>
+  <header class="masthead">
+    <div class="mast-inner">
+      <div class="brand">
+        <a class="wordmark" href="/" aria-label="TokenWise home">TokenWise</a>
+        <span class="mast-tag">A cost-aware LLM gateway</span>
+      </div>
+      <nav class="tabs" aria-label="Sections">
+        <a class="tab" href="/">Playground</a>
+        <a class="tab" href="/#savings">Savings</a>
+        <a class="tab" href="/how-it-works" aria-current="page">How it works</a>
+      </nav>
+      <div class="top-actions">
+        <button id="theme-toggle" class="icon-btn" aria-label="Toggle dark mode" title="Toggle theme">
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+
+<article class="doc">
+  <header class="doc-head">
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="/">TokenWise</a> <span aria-hidden="true">/</span> <span>How it works</span></nav>
+    <h1 class="hero-title">How TokenWise cuts the cost of <em>every LLM call.</em></h1>
+    <p class="hero-dek">A plain-English tour of what happens between a question and its bill: what each part does,
+      why it exists, how it decides, and how well it works when measured.</p>
+    <div class="cta-row">
+      <a class="btn primary" href="/#try">Try it live</a>
+      <a class="btn ghost" href="{{SOURCE_URL}}" target="_blank" rel="noopener">Read the code ↗</a>
+    </div>
+  </header>
+
+  <nav class="toc" aria-label="On this page">
+    <p class="kicker">on this page</p>
+    <ol>
+      <li><a href="#problem">The problem</a></li>
+      <li><a href="#idea">The idea</a></li>
+      <li><a href="#cache">Step 1: the memory</a></li>
+      <li><a href="#context">Step 2: the right context</a></li>
+      <li><a href="#router">Step 3: the right model</a></li>
+      <li><a href="#call">Step 4: the call</a></li>
+      <li><a href="#receipt">Step 5: the receipt</a></li>
+      <li><a href="#results">Measured results</a></li>
+      <li><a href="#limits">Limits</a></li>
+      <li><a href="#faq">Questions</a></li>
+    </ol>
+  </nav>
+
+  <section id="problem" class="doc-sec">
+    <p class="kicker">the problem</p>
+    <h2>AI APIs charge per token, and prices differ by up to 250×</h2>
+    <p>Apps that use AI pay for every <b>token</b> they send and receive (a token is about three quarters of a word).
+      The price depends heavily on which model does the work. Many products send every request to a top
+      frontier model, even “what's the capital of France?”. That's like asking a senior surgeon to put on a plaster.</p>
+    <div class="table-wrap"><table class="price-table">
+      <caption class="card-sub">Price per million tokens, USD, at list prices</caption>
+      <thead><tr><th>Tier</th><th>Model</th><th class="r">Input</th><th class="r">Output</th></tr></thead>
+      <tbody>
+{{MODELS_ROWS}}
+      </tbody>
+    </table></div>
+  </section>
+
+  <section id="idea" class="doc-sec">
+    <p class="kicker">the idea</p>
+    <h2>A smart front desk for AI requests</h2>
+    <p>Picture a sharp receptionist who handles every question before it reaches an expensive expert. They do four things:</p>
+    <ol class="numbered">
+      <li><b>Check the FAQ binder.</b> If someone asked this before, read out the old answer. Free and instant.</li>
+      <li><b>Pull only the right pages.</b> If the question is about a manual, hand over three relevant pages, not the whole manual.</li>
+      <li><b>Pass it to the right person.</b> Easy questions go to the intern, normal ones to a regular employee, hard ones to the senior expert.</li>
+      <li><b>Keep a receipt.</b> Write down what it cost, and what it would have cost if the senior expert had done everything.</li>
+    </ol>
+    <p>TokenWise is that receptionist, in code. This is the route every question takes:</p>
+    <figure class="diagram">
+      <ol class="flow">
+        <li class="fstep"><b>You ask a question</b><span>in the app, or through the API</span></li>
+        <li class="fstep save"><b>Check the memory</b><span>asked this before?</span>
+          <div class="branch"><b>Yes: reuse the answer</b><span>$0, in milliseconds</span></div></li>
+        <li class="fstep"><b>Find the right code</b><span>only for questions about a repository</span></li>
+        <li class="fstep save"><b>Trim the context</b><span>send fewer tokens</span></li>
+        <li class="fstep save"><b>Pick a model size</b><span>small, medium or large</span></li>
+        <li class="fstep"><b>Ask the model</b><span>streamed, with a backup provider</span></li>
+        <li class="fstep"><b>Write the receipt</b><span>actual cost vs. a frontier model</span></li>
+      </ol>
+      <figcaption><span class="key save"></span> saves money <span class="key"></span> does the work</figcaption>
+    </figure>
+  </section>
+
+  <section id="cache" class="doc-sec">
+    <p class="kicker">step 1 · the memory</p>
+    <h2>A semantic cache that knows when not to answer</h2>
+    <h3>How a computer “understands” meaning</h3>
+    <p>TokenWise runs a small embedding model (BGE-small) on its own server, so it costs nothing per use. It turns any
+      sentence into 384 numbers, an <b>embedding</b>. Think of it as GPS coordinates for meaning: “How do I undo my last
+      git commit?” and “how can I undo the last commit in git” land right next to each other, while “how do I bake
+      bread?” lands far away. Closeness is measured with <b>cosine similarity</b>, from 0 (unrelated) to 1 (same meaning).</p>
+    <h3>Two layers</h3>
+    <ul class="dash">
+      <li><b>Exact match.</b> The question is normalised (case, spacing, trailing punctuation) and looked up by hash.</li>
+      <li><b>Meaning match.</b> The new question is compared with every stored question in one matrix multiplication.
+        A score of <b>{{CACHE_THRESHOLD}}</b> or more is a candidate. The threshold was chosen on labelled data, not guessed.</li>
+    </ul>
+    <p>Answers are stored per repository and routing mode, so an answer about one codebase is never served for another.</p>
+    <h3>The catch: same words, different meaning</h3>
+    <p>Embeddings are good at “same meaning, different words” but bad at “same words, different meaning”. Two real examples:</p>
+    <figure class="diagram">
+      <div class="compare">
+        <div class="pair"><span>Saved: undo my last git commit?</span><span>New: undo the last commit in git</span></div>
+        <div class="score"><b>0.97</b><span>alike</span></div>
+        <div class="verdict ok"><b>Served from cache</b><span>$0, same meaning</span></div>
+        <div class="pair"><span>Saved: string to int in Python</span><span>New: int to string in Python</span></div>
+        <div class="score"><b>0.99</b><span>alike</span></div>
+        <div class="verdict no"><b>Blocked by the guard</b><span>the direction is flipped</span></div>
+      </div>
+      <figcaption>The second pair scores higher, yet reusing its answer would be wrong.</figcaption>
+    </figure>
+    <p>So a <b>cache guard</b> checks every meaning match, like a proofreader comparing the two sentences. It rejects the match if:</p>
+    <ul class="dash">
+      <li><b>numbers differ</b>: “2+2” vs “2+3”</li>
+      <li><b>one side is negated</b>: “with” vs “without”, “do” vs “don't”</li>
+      <li><b>opposite words were swapped in</b>: enable/disable, add/remove, encrypt/decrypt and about 40 more pairs</li>
+      <li><b>the direction flips</b>: “string to int” vs “int to string”</li>
+      <li><b>names don't match</b>: “Austria” vs “Australia”, or two different function names</li>
+    </ul>
+    <p class="result">On held-out question pairs, cache precision rose from <b>67–73%</b> with embeddings alone to <b>100%</b> with the guard.</p>
+  </section>
+
+  <section id="context" class="doc-sec">
+    <p class="kicker">step 2 · the right context</p>
+    <h2>Sending a page of code, not the whole repository</h2>
+    <p>You can point TokenWise at a public GitHub repository and ask about it. The model has never seen that code, so it
+      has to be shown the relevant parts. This is <b>retrieval-augmented generation (RAG)</b>: look it up first, then
+      answer, like an open-book exam. The hard part is choosing what to show, because every token sent costs money.
+      It works like a funnel:</p>
+    <figure class="diagram">
+      <ol class="funnel">
+        <li style="--w:100%"><b>Whole repo, cut into chunks</b><span>once, when the repo is added</span></li>
+        <li style="--w:86%"><b>Search: keep the best 8</b><span>ranked by closeness to the question</span></li>
+        <li style="--w:72%"><b>Drop the weak ones</b><span>under 40% of the top score</span></li>
+        <li style="--w:60%"><b>Merge and tidy</b><span>no repeated lines</span></li>
+        <li style="--w:48%" class="out"><b>Fill a 2,200-token budget</b><span>best first, then stubs</span></li>
+      </ol>
+    </figure>
+    <ol class="numbered">
+      <li><b>Cut at natural boundaries.</b> Python is split on its syntax tree, at functions and classes; other languages at
+        definition lines; Markdown at headings. Cutting every N lines would tear functions in half, like tearing a recipe
+        card down the middle. Each chunk keeps its file path, name and line numbers.</li>
+      <li><b>Search by meaning.</b> The question's embedding is compared with every chunk's. “How is the learning rate warmup
+        scheduled?” finds <code>get_lr()</code> even though the words don't match.</li>
+      <li><b>Add keyword search only when it helps.</b> If the question names something from the code (<code>snake_case</code>,
+        <code>camelCase</code>, <code>func()</code> or <code>module.attr</code>), a code-aware BM25 search (a smarter Ctrl+F)
+        also votes. For plain-English questions its matches are mostly noise, so it gets no vote.</li>
+      <li><b>Merge the votes.</b> Reciprocal Rank Fusion adds up rank-based votes from both searches, like two judges
+        each ranking contestants: what both rank highly wins.</li>
+      <li><b>Drop, merge, squeeze.</b> Chunks scoring under 40% of the best are dropped, overlapping chunks from the same
+        file are joined, and blank lines and shared indentation are removed.</li>
+      <li><b>Fill the budget.</b> Chunks go in best first until 2,200 tokens. One that doesn't fit is cut to its first line
+        (for example <code>def configure_optimizers(self, …)</code>), so the model still knows it exists.</li>
+    </ol>
+    <p class="result">The right file was in the top 5 for <b>100%</b> of 38 test questions, the exact function for <b>89%</b>,
+      and compression sent <b>30%</b> fewer input tokens.</p>
+  </section>
+
+  <section id="router" class="doc-sec">
+    <p class="kicker">step 3 · the right model</p>
+    <h2>A free difficulty score picks the model</h2>
+    <p>The router works like a triage nurse: a quick look decides who sees the patient. It doesn't ask an AI “is this
+      hard?”, because that would cost money on every request. It scores each question from 0 to 2 using two kinds of clues.</p>
+    <figure class="diagram">
+      <div class="meter" role="img" aria-label="Difficulty from 0 to 2. Below 0.45 goes to the small tier, 0.45 to 1.3 to medium, above 1.3 to large. Capital of Australia scores about 0.1, explain git rebase about 1, design a rate limiter about 1.8.">
+        <div class="marks">
+          <span style="--x:5%">Capital of Australia?</span>
+          <span style="--x:48%">Explain how git rebase works</span>
+          <span style="--x:90%">Design a rate limiter</span>
+        </div>
+        <div class="zones">
+          <div class="zone small" style="--w:22.5%"><b>small</b><span>Llama 3.1 8B</span></div>
+          <div class="zone medium" style="--w:42.5%"><b>medium</b><span>gpt-oss-20b</span></div>
+          <div class="zone large" style="--w:35%"><b>large</b><span>gpt-oss-120b</span></div>
+        </div>
+        <div class="axis"><span>0 · easy, cheap</span><span>hard, capable · 2</span></div>
+      </div>
+    </figure>
+    <h3>Clue 1: which past questions does it resemble?</h3>
+    <p>The router keeps 60 example questions, 20 labelled for each tier, from “hi there” (small) to “design a distributed
+      rate limiter … with trade-offs” (large). It finds the 7 examples closest in meaning to the new question and lets them
+      vote, with closer examples voting more strongly. That vote sets the starting score.</p>
+    <h3>Clue 2: what does the wording say?</h3>
+    <div class="table-wrap"><table>
+      <thead><tr><th>Signal</th><th class="r">Effect</th><th>Example</th></tr></thead>
+      <tbody>
+        <tr><td>Small talk</td><td class="num">−0.6</td><td>“thanks!”</td></tr>
+        <tr><td>Short factual lookup (12 words or fewer)</td><td class="num">−0.4</td><td>“What port does Redis use?”</td></tr>
+        <tr><td>Asks for a simple answer</td><td class="num">−0.3</td><td>“Explain DNS briefly”</td></tr>
+        <tr><td>Open-ended explanation</td><td class="num">+0.3</td><td>“Why is Python slow?”</td></tr>
+        <tr><td>Reasoning words: design, debug, trade-offs, optimise…</td><td class="num">+0.6</td><td>“Debug this deadlock”</td></tr>
+        <tr><td>Long request (over 25 words)</td><td class="num">+0.3</td><td></td></tr>
+        <tr><td>Very long prompt (over 800 tokens)</td><td class="num">+0.6</td><td>a pasted log file</td></tr>
+        <tr><td>Contains code</td><td class="num">+0.3</td><td>a pasted function</td></tr>
+        <tr><td>Several questions in one</td><td class="num">+0.2</td><td>“What is X? And how does Y work?”</td></tr>
+      </tbody>
+    </table></div>
+    <p><b>Worked example.</b> “Design a rate limiter for a public API serving 50k requests/second; discuss the trade-offs.”
+      The nearest examples are mostly large (about 1.0), the reasoning words add 0.6, the semicolon marks a multi-part
+      question (+0.2): about <b>1.8</b>, so the large model answers. The app's trace panel shows these reasons for every answer.</p>
+    <p class="result">On held-out prompts the router picked the right tier <b>83%</b> of the time, and routing cost
+      <b>44%</b> less than always using the large tier. It picked a model that was too small 6.7% of the time and one
+      that was too big 10% of the time; the thresholds lean slightly towards bigger models, because too small is the worse mistake.</p>
+  </section>
+
+  <section id="call" class="doc-sec">
+    <p class="kicker">step 4 · the call</p>
+    <h2>Streaming answers, with a backup provider</h2>
+    <ul class="dash">
+      <li><b>Fallback.</b> Each tier has a first choice on Groq and a backup on Google Gemini. If a provider is rate-limited or
+        fails mid-answer, the browser is told to discard the partial text and the next model starts again, like a waiter who
+        drops a plate and goes straight back to the kitchen.</li>
+      <li><b>Streaming.</b> Answers arrive word by word over Server-Sent Events, so the first words show up in well under a
+        second instead of after the whole answer is written.</li>
+      <li><b>Length by tier.</b> Small models are asked for under 80 words and medium ones under 250, which also keeps output costs down.</li>
+    </ul>
+  </section>
+
+  <section id="receipt" class="doc-sec">
+    <p class="kicker">step 5 · the receipt</p>
+    <h2>Every answer is priced twice</h2>
+    <p>For each request TokenWise records the real token counts and two prices: what it actually cost, and what it would
+      have cost on Claude Opus 5.5 with no trimming. The difference is credited to the part that saved it:</p>
+    <ul class="dash">
+      <li><b>Cache</b>: the whole baseline cost, since no model was called.</li>
+      <li><b>Compression</b>: the frontier-model price of the tokens that trimming removed.</li>
+      <li><b>Routing</b>: the gap between the frontier model and the model that actually answered.</li>
+    </ul>
+    <p>With 1,000 tokens in and 300 out, Claude Opus 5.5 costs about <b>$0.0100</b> and Llama 3.1 8B about
+      <b>$0.000074</b>, roughly 135 times less. The public demo runs on free API tiers, but everything is priced at paid list
+      prices so the numbers reflect a real bill. The <a href="/#savings">Savings</a> tab shows the totals.</p>
+  </section>
+
+  <section id="results" class="doc-sec">
+    <p class="kicker">measured results</p>
+    <h2>Every number comes from a script you can re-run</h2>
+    <div class="table-wrap"><table>
+      <thead><tr><th>What</th><th>How it was measured</th><th class="r">Result</th></tr></thead>
+      <tbody>
+        <tr><td>Router accuracy</td><td>60 labelled prompts; tuned on one half, scored on the unseen half</td><td class="num">83.3%</td></tr>
+        <tr><td>Routing price cut</td><td>Blended price of routed tiers vs always using the large tier</td><td class="num">44% cheaper</td></tr>
+        <tr><td>Cache precision</td><td>60 labelled pairs of rewordings and look-alikes, held-out half</td><td class="num">100% (vs 67%)</td></tr>
+        <tr><td>Right file in top 5</td><td>38 questions about nanoGPT and micrograd</td><td class="num">100%</td></tr>
+        <tr><td>Right function in top 5</td><td>Same set, questions naming a function or class</td><td class="num">88.9%</td></tr>
+        <tr><td>Context compression</td><td>Tokens sent vs naive top-8 retrieval</td><td class="num">30% fewer</td></tr>
+      </tbody>
+    </table></div>
+    <p>The evaluation scripts are in <a href="{{SOURCE_URL}}/tree/main/evals" target="_blank" rel="noopener">evals/</a> and run in CI on every push.</p>
+  </section>
+
+  <section id="limits" class="doc-sec">
+    <p class="kicker">limits</p>
+    <h2>What it doesn't do (yet)</h2>
+    <ul class="dash">
+      <li><b>The router predicts; it doesn't check.</b> A weak answer from a small model isn't detected and retried on a bigger one. Fallback covers errors and rate limits only.</li>
+      <li><b>The guard is rule-based.</b> Look-alikes it has no rule for, such as “quicksort” vs “mergesort”, rely on the similarity threshold alone, and its test set is small.</li>
+      <li><b>It's for pay-per-token APIs.</b> Flat-fee chat subscriptions have no per-question bill to cut.</li>
+      <li><b>It's a reference implementation.</b> It isn't an OpenAI-compatible drop-in proxy, and the public demo is rate-limited.</li>
+    </ul>
+  </section>
+
+  <section id="faq" class="doc-sec">
+    <p class="kicker">questions</p>
+    <h2>Common questions</h2>
+    <div class="faq">
+        <details class="faq-item">
+          <summary><h3>What is an LLM gateway?</h3></summary>
+          <p>An LLM gateway is a layer between an application and AI model providers. The application sends every request to the gateway instead of straight to a provider, and the gateway can cache answers, choose which model handles each request, retry on another provider when one fails, enforce limits, and record what each request cost.</p>
+        </details>
+        <details class="faq-item">
+          <summary><h3>What is semantic caching for LLMs?</h3></summary>
+          <p>Semantic caching stores past questions with their answers and reuses an answer when a new question means the same thing, even if it is worded differently. Each question is turned into an embedding, a list of numbers that represents its meaning, and a new question that is close enough to a stored one gets the stored answer without calling a model.</p>
+        </details>
+        <details class="faq-item">
+          <summary><h3>What is LLM model routing?</h3></summary>
+          <p>Model routing sends each request to a different model depending on how hard it is. Simple requests go to small, cheap models and complex ones to larger, more capable models, so you only pay frontier-model prices when a request needs one. TokenWise routes using a free difficulty score, without calling a model to decide.</p>
+        </details>
+        <details class="faq-item">
+          <summary><h3>What is retrieval-augmented generation (RAG)?</h3></summary>
+          <p>RAG means looking up relevant information first and giving it to the model along with the question, like an open-book exam. For a codebase, TokenWise retrieves the few functions that relate to the question, so the model can answer about code it was never trained on and cite the exact files and lines.</p>
+        </details>
+        <details class="faq-item">
+          <summary><h3>What is Reciprocal Rank Fusion?</h3></summary>
+          <p>Reciprocal Rank Fusion merges several ranked result lists by adding up 1 / (60 + rank) for each item across the lists. Items that several searches rank highly rise to the top. It uses ranks rather than raw scores, so keyword search and embedding search can be combined without calibrating their scores against each other.</p>
+        </details>
+    </div>
+  </section>
+
+  <aside class="doc-cta">
+    <h2>See it for yourself</h2>
+    <p>Run an experiment: ask a question, reword it, and watch it come back from cache for $0.</p>
+    <div class="cta-row">
+      <a class="btn primary" href="/#try">Open the playground</a>
+      <a class="btn ghost" href="{{SOURCE_URL}}" target="_blank" rel="noopener">GitHub ↗</a>
+    </div>
+  </aside>
+</article>
+
+  </main>
+
+  <footer class="foot">
+    <div class="foot-inner">
+      <span><b>TokenWise</b> · open source (MIT) · built by <a href="{{AUTHOR_URL}}" rel="author">{{AUTHOR_NAME}}</a></span>
+      <nav class="foot-links" aria-label="Footer">
+        <a href="/">Playground</a>
+        <a href="{{SOURCE_URL}}" target="_blank" rel="noopener">Source on GitHub ↗</a>
+        <a href="{{SOURCE_URL}}/issues" target="_blank" rel="noopener">Report an issue ↗</a>
+        <a href="/api/usage">Usage data</a>
+      </nav>
+    </div>
+  </footer>
+  <script>
+    document.getElementById("theme-toggle").addEventListener("click", () => {
+      const next = document.documentElement.dataset.theme === "light" ? "dark" : "light";
+      document.documentElement.dataset.theme = next;
+      try { localStorage.setItem("tw-theme", next); } catch {}
+    });
+  </script>
+</body>
+</html>

@@ -1,22 +1,27 @@
 """FastAPI app: JSON API + the single-page UI."""
 from __future__ import annotations
 
+import html
 import json
 import logging
 from contextlib import asynccontextmanager
+from datetime import datetime, timezone
+from functools import lru_cache
 from pathlib import Path
 
 from fastapi import FastAPI, HTTPException, Request
-from fastapi.responses import FileResponse, JSONResponse, StreamingResponse
+from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, PlainTextResponse, Response, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
+from .catalog import CATALOG, get_model
 from .config import get_settings
 from .db import Database
 from .embeddings import make_embedder
 from .gateway import MODES, Gateway, StreamFailed
 from .rag.github import RepoError, parse_repo
 from .ratelimit import RateLimited
+from .usage import make_tracker
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
 log = logging.getLogger("tokenwise")
@@ -29,8 +34,10 @@ EVAL_RESULTS = Path(__file__).parent.parent / "evals" / "results"
 async def lifespan(app: FastAPI):
     s = get_settings()
     db = Database(s.data_dir / "tokenwise.db")
-    gw = Gateway(s, db, make_embedder(s.embedder, s.embedding_model, s.embed_batch_size, s.embed_threads))
+    usage = make_tracker(s, db)
+    gw = Gateway(s, db, make_embedder(s.embedder, s.embedding_model, s.embed_batch_size, s.embed_threads), usage)
     app.state.gw = gw
+    usage.start()
     log.info("gateway ready (demo_mode=%s, models=%s)", gw.demo_mode, [m.id for m in gw.available_models()])
     for repo in filter(None, (r.strip() for r in s.preload_repos.split(","))):
         try:
@@ -38,6 +45,7 @@ async def lifespan(app: FastAPI):
         except Exception:  # never block startup on a preload
             log.exception("preload of %s failed", repo)
     yield
+    await usage.stop()  # flush buffered counters before the host shuts down
 
 
 app = FastAPI(title="TokenWise", lifespan=lifespan)
@@ -192,7 +200,91 @@ async def evals():
 app.mount("/static", StaticFiles(directory=STATIC), name="static")
 
 
-@app.get("/")
-async def index():
+@app.get("/api/usage")
+async def usage(request: Request):
+    """Public lifetime usage totals (no questions, no IPs). CORS-open so a portfolio can read it."""
+    data = await request.app.state.gw.usage.snapshot()
+    return JSONResponse(data, headers={"Access-Control-Allow-Origin": "*", "Cache-Control": "no-cache"})
+
+
+# ---------------------------------------------------------------- pages & SEO
+PAGES = {"home": "index.html", "how": "how-it-works.html"}
+BUILT = datetime.now(timezone.utc).date().isoformat()
+
+
+def _models_rows() -> str:
+    rows = []
+    for m in [*CATALOG[:-1], get_model(get_settings().baseline_model)]:
+        tier = "baseline" if m.tier == "premium" else m.tier
+        rows.append(f'<tr><td><span class="tag {tier}">{tier}</span></td><td>{html.escape(m.label)}</td>'
+                    f'<td class="num">{m.input_per_m:.2f}</td><td class="num">{m.output_per_m:.2f}</td></tr>')
+    return "\n".join(rows)
+
+
+@lru_cache
+def render_page(name: str) -> str:
+    """Fill the few server-side placeholders, so crawlers get complete HTML without running JS."""
+    s = get_settings()
+    meta = []
+    if s.google_site_verification:
+        meta.append(f'<meta name="google-site-verification" content="{html.escape(s.google_site_verification)}" />')
+    if s.bing_site_verification:
+        meta.append(f'<meta name="msvalidate.01" content="{html.escape(s.bing_site_verification)}" />')
+    out = (STATIC / PAGES[name]).read_text()
+    for key, value in {
+        "{{BASE_URL}}": s.public_url.rstrip("/"),
+        "{{SOURCE_URL}}": s.source_url,
+        "{{AUTHOR_NAME}}": html.escape(s.author_name),
+        "{{AUTHOR_URL}}": s.author_url,
+        "{{VERIFY_META}}": "\n  ".join(meta),
+        "{{MODELS_ROWS}}": _models_rows(),
+        "{{CACHE_THRESHOLD}}": f"{s.cache_similarity_threshold:.2f}",
+        "{{UPDATED}}": BUILT,
+    }.items():
+        out = out.replace(key, value)
+    return out
+
+
+def _page(request: Request, name: str) -> HTMLResponse:
+    request.app.state.gw.usage.visit(client_ip(request), request.headers.get("user-agent"), name)
     # Always revalidate the page so a redeploy's new ?v= asset URLs are picked up.
-    return FileResponse(STATIC / "index.html", headers={"Cache-Control": "no-cache"})
+    return HTMLResponse(render_page(name), headers={"Cache-Control": "no-cache"})
+
+
+@app.get("/")
+async def index(request: Request):
+    return _page(request, "home")
+
+
+@app.get("/how-it-works")
+async def how_it_works(request: Request):
+    return _page(request, "how")
+
+
+@app.get("/robots.txt")
+async def robots():
+    base = get_settings().public_url.rstrip("/")
+    # AI answer engines are welcome: being cited by them is the point of GEO.
+    return PlainTextResponse(f"User-agent: *\nAllow: /\nDisallow: /api/\n\nSitemap: {base}/sitemap.xml\n")
+
+
+@app.get("/sitemap.xml")
+async def sitemap():
+    base = get_settings().public_url.rstrip("/")
+    urls = "".join(f"<url><loc>{base}{path}</loc><lastmod>{BUILT}</lastmod><priority>{pr}</priority></url>"
+                   for path, pr in (("/", "1.0"), ("/how-it-works", "0.8")))
+    xml = f'<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{urls}</urlset>'
+    return Response(xml, media_type="application/xml")
+
+
+@app.get("/llms.txt")
+async def llms_txt():
+    s = get_settings()
+    text = (STATIC / "llms.txt").read_text().replace("{{BASE_URL}}", s.public_url.rstrip("/"))
+    return PlainTextResponse(text.replace("{{SOURCE_URL}}", s.source_url), media_type="text/markdown")
+
+
+@app.get("/favicon.ico")
+async def favicon():
+    return FileResponse(STATIC / "img" / "favicon-48.png", media_type="image/png",
+                        headers={"Cache-Control": "public, max-age=604800"})

@@ -12,3 +12,11 @@ services:
         sync: false   # Render asks for the value when the blueprint is applied
       - key: GEMINI_API_KEY
         sync: false   # optional fallback provider; leave blank to skip
+      - key: UPSTASH_REDIS_REST_URL
+        sync: false   # optional: keeps lifetime usage counters across redeploys
+      - key: UPSTASH_REDIS_REST_TOKEN
+        sync: false
+      - key: GOOGLE_SITE_VERIFICATION
+        sync: false   # optional: Search Console meta-tag value
+      - key: BING_SITE_VERIFICATION
+        sync: false   # optional: Bing Webmaster Tools meta-tag value

@@ -78,14 +78,26 @@ function initTheme() {
 }
 
 // ------------------------------------------------------------------ tabs
+function showTab(name) {
+  const btn = document.querySelector(`.tab[data-tab="${name}"]`);
+  if (!btn) return;
+  document.querySelectorAll(".tab[data-tab]").forEach((b) => b.setAttribute("aria-selected", String(b === btn)));
+  document.querySelectorAll(".tabpanel").forEach((p) => (p.hidden = p.id !== `tab-${name}`));
+  if (name === "savings") { loadStats(true); loadEvals(); }
+}
+
 function initTabs() {
-  document.querySelectorAll(".tab").forEach((btn) =>
+  document.querySelectorAll(".tab[data-tab]").forEach((btn) =>
     btn.addEventListener("click", () => {
-      document.querySelectorAll(".tab").forEach((b) => b.setAttribute("aria-selected", String(b === btn)));
-      document.querySelectorAll(".tabpanel").forEach((p) => (p.hidden = p.id !== `tab-${btn.dataset.tab}`));
-      if (btn.dataset.tab === "savings") { loadStats(true); loadEvals(); }
+      showTab(btn.dataset.tab);
+      // Keep a shareable URL (/#savings) without adding history entries.
+      history.replaceState(null, "", btn.dataset.tab === "savings" ? "#savings" : location.pathname);
+      window.scrollTo({ top: 0 });
     }),
   );
+  const fromHash = () => showTab(location.hash === "#savings" ? "savings" : "playground");
+  if (location.hash === "#savings") fromHash();
+  window.addEventListener("hashchange", fromHash);
 }
 
 // ------------------------------------------------------------------ config & repos
@@ -218,15 +230,6 @@ async function loadConfig() {
   const link = $("#repo-link");
   if (cfg.source_url && /^https:\/\//.test(cfg.source_url)) link.href = cfg.source_url;
   else link.hidden = true;
-  $("#thr").textContent = cfg.cache_threshold;
-  const tbody = $("#models-table tbody");
-  tbody.replaceChildren();
-  for (const m of cfg.models) {
-    tbody.append(el("tr", {}, el("td", {}, el("span", { class: `tag ${m.tier}`, text: m.tier })), el("td", { text: m.label }),
-      el("td", { class: "num", text: m.input_per_m.toFixed(2) }), el("td", { class: "num", text: m.output_per_m.toFixed(2) })));
-  }
-  tbody.append(el("tr", {}, el("td", { text: "baseline" }), el("td", { text: `${cfg.baseline.label} (reference)` }),
-    el("td", { class: "num", text: cfg.baseline.input_per_m.toFixed(2) }), el("td", { class: "num", text: cfg.baseline.output_per_m.toFixed(2) })));
 }
 
 async function loadRepos(selectId) {
@@ -420,7 +423,7 @@ async function ask(opts = {}) {
           el("span", { text: `total ${ms(t.latency_ms)}` }));
         pending.append(...[citeLinks(t.repo, ev.citations), meta].filter(Boolean));
         refreshTrace();
-        loadStats();
+        loadStats(); loadUsage();
         ok = true;
       } else if (ev.type === "error") {
         throw new Error(ev.message);
@@ -550,13 +553,27 @@ async function loadStats(redrawCharts = false) {
   if (statsInFlight) return;
   statsInFlight = true;
   try {
-    const s = await api("/api/stats");
-    $("#kpi-saved-pct").textContent = s.requests ? pct(s.saved_pct) : "–";
-    $("#kpi-requests").textContent = num(s.requests);
-    $("#kpi-cache").textContent = s.requests ? pct(s.cache_hit_rate) : "–";
-    $("#kpi-cost").textContent = `${usd(s.cost)} / ${usd(s.baseline_cost)}`;
-    if (!$("#tab-savings").hidden) renderSavings(s, redrawCharts);
+    if ($("#tab-savings").hidden) return;
+    renderSavings(await api("/api/stats"), redrawCharts);
   } catch { /* keep last values */ } finally { statsInFlight = false; }
+}
+
+// Lifetime totals for the KPI strip (all visitors; survives redeploys when Redis is configured).
+let usageInFlight = false;
+async function loadUsage() {
+  if (usageInFlight) return;
+  usageInFlight = true;
+  try {
+    const u = await api("/api/usage");
+    $("#kpi-saved-pct").textContent = u.questions ? pct(u.saved_pct) : "–";
+    $("#kpi-requests").textContent = num(u.questions);
+    $("#kpi-visitors").textContent = num(u.visitors);
+    $("#kpi-cache").textContent = u.questions ? pct(u.cache_hit_rate) : "–";
+    const since = new Date(`${u.since}T00:00:00Z`).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
+    const baseline = state.config ? state.config.baseline.label : "a frontier model";
+    $("#ledger-note").textContent = `${u.durable ? "Lifetime totals since" : "Totals since the last restart on"} ${since}: ` +
+      `${usd(u.spent_usd)} spent vs ${usd(u.baseline_usd)} on ${baseline}, at list prices.`;
+  } catch { /* keep last values */ } finally { usageInFlight = false; }
 }
 
 function renderSavings(s, redraw) {
@@ -689,6 +706,7 @@ async function loadEvals() {
   } catch (err) {
     $("#mode-badge").textContent = "API unreachable";
   }
-  loadStats();
+  loadUsage();
+  setInterval(loadUsage, 30000);
   setInterval(loadStats, 20000);
 })();

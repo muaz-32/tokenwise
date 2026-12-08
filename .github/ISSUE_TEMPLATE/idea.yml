@@ -1,0 +1,10 @@
+name: Idea or question
+description: Suggest an improvement or ask how something works
+labels: [enhancement]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: Your idea or question
+    validations:
+      required: true

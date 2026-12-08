@@ -28,6 +28,7 @@ from .config import Settings
 from .db import Database
 from .embeddings import Embedder
 from .metrics import Metrics
+from .usage import SQLiteUsageStore, UsageTracker
 from .providers import AnthropicProvider, LLMResult, MockProvider, OpenAICompatProvider, ProviderError
 from .rag.github import RepoError, download_repo, parse_repo, read_text_files
 from .rag.index import RepoIndex, build_index, set_repo_status
@@ -68,11 +69,12 @@ class StreamFailed(Exception):
 
 
 class Gateway:
-    def __init__(self, settings: Settings, db: Database, embedder: Embedder):
+    def __init__(self, settings: Settings, db: Database, embedder: Embedder, usage: UsageTracker | None = None):
         self.s = settings
         self.db = db
         self.embedder = embedder
         self.metrics = Metrics(db)
+        self.usage = usage or UsageTracker(SQLiteUsageStore(db))
         self.cache = SemanticCache(db, settings.cache_similarity_threshold, settings.cache_ttl_hours, embedder.dim)
         self.router = ComplexityRouter(embedder)
         self.providers = {
@@ -193,10 +195,10 @@ class Gateway:
         if wait:
             raise RateLimited(f"Indexing limit reached ({self.index_limit.limit} repos per hour).", wait)
         set_repo_status(self.db, repo_id, f"https://github.com/{repo_id}", "queued", "waiting for a free slot")
-        asyncio.get_running_loop().create_task(self._index_job(repo_id))
+        asyncio.get_running_loop().create_task(self._index_job(repo_id, count=client_ip != "__preload__"))
         return self.repo_status(repo_id)
 
-    async def _index_job(self, repo_id: str) -> None:
+    async def _index_job(self, repo_id: str, count: bool = False) -> None:
         url = f"https://github.com/{repo_id}"
         async with self._index_slot:
             try:
@@ -207,6 +209,8 @@ class Gateway:
                     raise RepoError("No source files found")
                 set_repo_status(self.db, repo_id, url, "indexing", f"embedding {len(files)} files")
                 await self.index_files(repo_id, files)
+                if count:
+                    self.usage.add(repos_indexed=1)
             except Exception as e:  # report any failure to the UI
                 log.exception("indexing %s failed", repo_id)
                 set_repo_status(self.db, repo_id, url, "error", str(e)[:200])
@@ -265,6 +269,8 @@ class Gateway:
         trace["cache"] = {"status": hit.kind if hit else "miss", "lookup_ms": lookup_ms,
                           "nearest": None if look.nearest is None else round(look.nearest, 4),
                           "threshold": self.cache.threshold, "rejected": look.rejected}
+        usage_tags = {"experiment": bool(cache_scope and cache_scope.startswith("exp-")),
+                      "guard_rejected": bool(look.rejected)}
         if hit:
             trace["cache"].update(similarity=round(hit.similarity, 4), matched=hit.question)
         yield {"type": "stage", "stage": "cache", "data": trace["cache"]}
@@ -280,10 +286,10 @@ class Gateway:
                       "saved_routing": 0.0, "saved_compression": 0.0},
                 latency_ms=latency, ttft_ms=latency, attempts=[],
             )
-            self.metrics.record(mode=mode, repo=repo_id, tier=None, model_id=hit.model_id, cache=hit.kind,
-                                input_tokens=0, output_tokens=0, naive_input_tokens=0, cost=0.0,
-                                baseline_cost=hit.baseline_cost, saved_cache=hit.baseline_cost, saved_routing=0.0,
-                                saved_compression=0.0, latency_ms=latency, ttft_ms=latency, ok=1)
+            self._record(usage_tags, mode=mode, repo=repo_id, tier=None, model_id=hit.model_id, cache=hit.kind,
+                         input_tokens=0, output_tokens=0, naive_input_tokens=0, cost=0.0,
+                         baseline_cost=hit.baseline_cost, saved_cache=hit.baseline_cost, saved_routing=0.0,
+                         saved_compression=0.0, latency_ms=latency, ttft_ms=latency, ok=1)
             yield {"type": "done", "answer": hit.answer, "citations": hit.meta.get("citations", []), "trace": trace}
             return
 
@@ -364,16 +370,20 @@ class Gateway:
                   "saved_compression": saved_compression},
             latency_ms=latency, llm_ms=res.latency_ms, ttft_ms=ttft_ms,
         )
-        self.metrics.record(mode=mode, repo=repo_id, tier=model.tier, model_id=model.id, cache="miss",
-                            input_tokens=res.input_tokens, output_tokens=res.output_tokens,
-                            naive_input_tokens=naive_in, cost=actual, baseline_cost=baseline, saved_cache=0.0,
-                            saved_routing=saved_routing, saved_compression=saved_compression,
-                            latency_ms=latency, ttft_ms=ttft_ms, ok=1)
+        self._record(usage_tags, mode=mode, repo=repo_id, tier=model.tier, model_id=model.id, cache="miss",
+                     input_tokens=res.input_tokens, output_tokens=res.output_tokens,
+                     naive_input_tokens=naive_in, cost=actual, baseline_cost=baseline, saved_cache=0.0,
+                     saved_routing=saved_routing, saved_compression=saved_compression,
+                     latency_ms=latency, ttft_ms=ttft_ms, ok=1)
         if res.text:  # demo-mode answers are cached too, so the cache is demonstrable without keys
             self.cache.store(ns, question, qvec, res.text, model.id, res.input_tokens, res.output_tokens, baseline,
                              {"route": trace["route"], "model": trace["model"],
                               "retrieval": trace.get("retrieval"), "citations": citations})
         yield {"type": "done", "answer": res.text, "citations": citations, "trace": trace}
+
+    def _record(self, tags: dict, **r) -> None:
+        self.metrics.record(**r)
+        self.usage.request(r, **tags)
 
     def estimate_preview(self, question: str, client_ip: str = "local") -> dict:
         """Cheap pre-flight estimate (no LLM call) — used by the UI as you type."""

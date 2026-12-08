@@ -1,0 +1,52 @@
+name: usage-snapshot
+# Once a day, copy the live site's usage counters (/api/usage) into static files on
+# the `metrics` branch: usage.json, history.csv, shields.io badges and card.svg.
+# A portfolio reads those instantly instead of waking the sleeping free host.
+on:
+  schedule:
+    - cron: "17 3 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency: usage-snapshot
+
+jobs:
+  snapshot:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check out the metrics branch (created on the first run)
+        run: |
+          if git ls-remote --exit-code --heads origin metrics >/dev/null; then
+            git fetch --depth 1 origin metrics
+            git worktree add metrics-out origin/metrics
+            git -C metrics-out switch -c metrics
+          else
+            git worktree add --orphan -b metrics metrics-out
+          fi
+
+      - name: Take the snapshot
+        run: python scripts/usage_snapshot.py --url "${{ vars.TOKENWISE_URL || 'https://tokenwise-a6nh.onrender.com' }}" --out metrics-out
+
+      - name: Commit and push
+        working-directory: metrics-out
+        run: |
+          cat > README.md <<'MD'
+          # TokenWise usage snapshots
+
+          Written once a day by `.github/workflows/usage-snapshot.yml` on `main`. Don't edit by hand.
+
+          - `usage.json`: lifetime counters from `/api/usage`
+          - `history.csv`: one row per day
+          - `badges/*.json`: shields.io endpoint badges
+          - `card.svg`: a summary card for a portfolio or README
+          MD
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then echo "no changes"; exit 0; fi
+          git commit -m "Usage snapshot $(date -u +%F)"
+          git push origin metrics

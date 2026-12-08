@@ -61,6 +61,21 @@ class Settings(BaseSettings):
     # Shown as the "Source on GitHub" link in the UI footer.
     source_url: str = "https://github.com/muaz-32/tokenwise"
 
+    # Public address of the site, used for canonical links, Open Graph tags and the
+    # sitemap. Change it if you move to a custom domain.
+    public_url: str = "https://tokenwise-a6nh.onrender.com"
+    author_name: str = "Muazul Islam"
+    author_url: str = "https://github.com/muaz-32"
+    # Search-console ownership tokens (just the content="..." value of the meta tag).
+    google_site_verification: str = ""
+    bing_site_verification: str = ""
+
+    # Lifetime usage counters. With both Upstash values set they survive redeploys;
+    # otherwise they live in local SQLite and reset with the disk.
+    upstash_redis_rest_url: str = ""
+    upstash_redis_rest_token: str = ""
+    usage_salt: str = "tokenwise"
+
 
 @lru_cache
 def get_settings() -> Settings:

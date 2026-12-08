@@ -1,0 +1,28 @@
+# TokenWise
+
+> TokenWise is an open-source LLM gateway (MIT license) that lowers the cost of AI API calls. It answers repeated questions from a semantic cache with a guard against look-alike questions, sends the model only the code context it needs, and routes each request to the cheapest model tier likely to answer it well. Every answer is priced against sending it to Claude Opus 5.5. Live demo: {{BASE_URL}}/
+
+TokenWise is for software that calls LLM APIs and pays per token (support chatbots, internal assistants, coding tools). It does not apply to flat-fee chat subscriptions such as ChatGPT Plus or Claude Pro. It is a reference implementation and portfolio project by Muazul Islam, not a managed service.
+
+## How it works
+
+- Semantic cache: questions are embedded locally (BGE-small, ONNX, 384 dimensions). An exact-hash match or a cosine similarity of 0.90 or more reuses a stored answer for $0. A rule-based cache guard rejects matches whose numbers, negation, antonyms, word order or named entities differ ("string to int" vs "int to string" scores 0.99 but is rejected).
+- Code retrieval (RAG): public GitHub repositories are split at function and class boundaries (Python AST), embedded, and indexed with a code-aware BM25. Dense search always votes; BM25 votes only when the question names a code identifier; results are merged with Reciprocal Rank Fusion. Context is compressed (relevance floor, span merging, whitespace squeeze) to a 2,200-token budget, and answers cite file and line.
+- Complexity router: a free 0-2 difficulty score from a k-nearest-neighbour vote over 60 labelled example prompts plus wording rules (reasoning words, length, code, multi-part questions). Below 0.45 goes to the small tier (Llama 3.1 8B), 0.45-1.3 to medium (gpt-oss-20b), above 1.3 to large (gpt-oss-120b), all on Groq with Google Gemini fallbacks.
+- Streaming and fallback: Server-Sent Events; on a rate limit or error, even mid-answer, the next model in the tier restarts the answer.
+- Cost accounting: each request records actual cost and the Claude Opus 5.5 baseline at list prices, with savings attributed to cache, routing or compression.
+
+## Measured results (held-out data, scripts in the repository)
+
+- Router: 83.3% right tier; routing 44% cheaper than always using the large tier.
+- Cache precision: 100% with the guard vs 67% with embeddings alone.
+- Retrieval: right file in the top 5 for 100% of 38 questions; exact function for 88.9%.
+- Context compression: 30% fewer input tokens than naive top-8 retrieval.
+- Example: 1,000 input and 300 output tokens cost about $0.0100 on Claude Opus 5.5 and $0.000074 on Llama 3.1 8B (about 135 times less).
+
+## Links
+
+- [Live demo and playground]({{BASE_URL}}/): ask questions, run guided experiments, see per-answer cost traces.
+- [How it works]({{BASE_URL}}/how-it-works): plain-English guide with diagrams, results and limits.
+- [Source code on GitHub]({{SOURCE_URL}}): FastAPI, fastembed, NumPy, SQLite, Docker.
+- [Lifetime usage data (JSON)]({{BASE_URL}}/api/usage): page views, visitors, questions answered, money saved.

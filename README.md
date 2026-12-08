@@ -11,7 +11,14 @@ short_description: Cost-aware LLM gateway with semantic cache and code RAG
 
 # TokenWise: a cost-aware LLM gateway with code RAG
 
-TokenWise sits in front of several LLMs and makes every request as cheap as it can without losing quality. Each answer comes with a trace showing how it was handled:
+[![visitors](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/muaz-32/tokenwise/metrics/badges/visitors.json)](https://tokenwise-a6nh.onrender.com/api/usage)
+[![questions answered](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/muaz-32/tokenwise/metrics/badges/questions.json)](https://tokenwise-a6nh.onrender.com/api/usage)
+[![saved vs claude opus](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/muaz-32/tokenwise/metrics/badges/saved.json)](https://tokenwise-a6nh.onrender.com/api/usage)
+[![license: MIT](https://img.shields.io/badge/license-MIT-f5a524?labelColor=111419)](LICENSE)
+
+**[Live demo](https://tokenwise-a6nh.onrender.com)** · **[How it works](https://tokenwise-a6nh.onrender.com/how-it-works)** · [Usage data](https://tokenwise-a6nh.onrender.com/api/usage)
+
+Apps that call LLM APIs pay for every token, and most send every request to an expensive frontier model. TokenWise sits in front of several LLMs and makes every request as cheap as it can without losing quality. Each answer comes with a trace showing how it was handled:
 
 - **Streaming with a live pipeline view.** Tokens stream as they're generated while the trace panel fills in stage by stage. If a model fails mid-answer, the next one takes over.
 - **Semantic cache with a guard.** Repeated or paraphrased questions are answered from cache, with no model call and a $0 cost. A lexical guard stops look-alike questions ("enable" vs "disable", "2+2" vs "2+3") from getting each other's answers.
@@ -20,6 +27,8 @@ TokenWise sits in front of several LLMs and makes every request as cheap as it c
 - **Context compression.** Retrieved code is trimmed before the prompt is sent, so you pay for fewer input tokens.
 - **Live savings dashboard.** Shows the actual spend against sending everything to a frontier model (Claude Opus 5.5), split by which optimisation saved the money.
 - **One-click experiments.** Scripted question pairs show each technique at work: a reworded question served from cache, the guard rejecting "string to int" vs "int to string", trivia vs system design routed to different tiers, and a cited answer about nanoGPT. Each run uses its own empty cache scope, so the effect shows every time.
+
+It's for software that pays per token (support bots, internal assistants, coding tools), not for flat-fee chat subscriptions like ChatGPT Plus.
 
 The demo runs entirely on **free tiers**, using Groq for inference and local ONNX embeddings. Every request is still costed at the providers' **paid list prices**, so the dashboard numbers reflect what a real production bill would be.
 
@@ -104,7 +113,7 @@ Without any API key the app runs in **demo mode**: answers come from a mock mode
 The UI uses `POST /api/ask/stream` (Server-Sent Events: `stage`, `delta`, `reset`, `done`, `error`). `POST /api/ask` returns the same result as one JSON object for scripts. Both accept an optional `cache_scope` (1–32 letters, digits or dashes) that gives the caller a separate cache namespace.
 
 ```bash
-pytest -q                               # 48 tests, offline
+pytest -q                               # 56 tests, offline
 python -m evals.router_eval             # router accuracy (held-out split)
 python -m evals.router_eval --sweep     # re-tune thresholds on the dev split
 python -m evals.cache_eval              # cache precision/recall, with and without the guard
@@ -120,7 +129,30 @@ The app is one Docker image that fits in **512 MB of RAM** (peak 344 MB measured
 
 **Hugging Face Spaces:** Docker Spaces now need a PRO account. Create a Space with **SDK: Docker**, push this repo to it (the front-matter at the top of this README configures it), and add `GROQ_API_KEY` under **Settings → Variables and secrets**.
 
-The image includes the embedding model, so it isn't downloaded on startup, and it embeds one chunk at a time (`EMBED_BATCH_SIZE=1`) to keep peak memory low. Batch 32 peaks near 1 GB, and on a single vCPU batching buys almost no speed. SQLite lives in `/tmp`, so the cache and stats reset on every restart. That's fine for a demo; point `DATA_DIR` at persistent storage to keep them.
+**Optional settings** (Render → Environment):
+
+| Variable | What it does |
+|---|---|
+| `UPSTASH_REDIS_REST_URL`, `UPSTASH_REDIS_REST_TOKEN` | Keeps the lifetime usage counters (views, visitors, questions, savings) across redeploys, in a free [Upstash](https://upstash.com) Redis database. Without them the counters live in local SQLite and reset on every deploy. |
+| `GOOGLE_SITE_VERIFICATION`, `BING_SITE_VERIFICATION` | Adds the Search Console / Bing Webmaster Tools ownership meta tag (paste only the `content` value). |
+| `PUBLIC_URL` | The site's address for canonical links, Open Graph tags and the sitemap, if you move to a custom domain. |
+
+The image includes the embedding model, so it isn't downloaded on startup, and it embeds one chunk at a time (`EMBED_BATCH_SIZE=1`) to keep peak memory low. Batch 32 peaks near 1 GB, and on a single vCPU batching buys almost no speed. SQLite lives in `/tmp`, so the cache and per-request stats reset on every restart (the lifetime counters survive if Upstash is set). Point `DATA_DIR` at persistent storage to keep everything.
+
+## Usage data
+
+`GET /api/usage` returns lifetime aggregates (CORS-open, no questions or IP addresses stored): page views, unique visitors, questions answered, cache hits, guard rejections, money spent and saved, and a 30-day daily series. Bots and uptime monitors aren't counted, and a visitor is a salted hash of IP and browser, kept in a HyperLogLog.
+
+Because the free host sleeps, a portfolio shouldn't call the API on every visit. Instead, [`usage-snapshot.yml`](.github/workflows/usage-snapshot.yml) copies the numbers once a day to the [`metrics` branch](https://github.com/muaz-32/tokenwise/tree/metrics) as static files:
+
+- `usage.json`: the full snapshot, for a portfolio to `fetch()` from `https://raw.githubusercontent.com/muaz-32/tokenwise/metrics/usage.json`
+- `history.csv`: one row per day
+- `badges/*.json`: shields.io badges (`visitors`, `questions`, `page-views`, `saved`, `cache`), as at the top of this README
+- `card.svg`: a summary card to drop into a page as an image
+
+## Search and AI discoverability
+
+Pages are server-rendered HTML with a canonical URL, Open Graph and Twitter cards, and JSON-LD (`SoftwareApplication`, `FAQPage`, `TechArticle`, `BreadcrumbList`). The site also serves `/robots.txt`, `/sitemap.xml` and [`/llms.txt`](https://tokenwise-a6nh.onrender.com/llms.txt), a plain-Markdown summary for AI answer engines. The FAQ sections answer the questions people actually search for in a sentence or two.
 
 ## Project layout
 
@@ -133,8 +165,10 @@ app/
   compress.py     RAG context compression
   providers.py    streaming adapters: Groq/Gemini (OpenAI-compatible), Claude (Anthropic SDK), mock
   embeddings.py   local ONNX embeddings
+  usage.py        lifetime usage counters (Upstash Redis or SQLite)
   rag/            GitHub download, code-aware chunking, BM25, hybrid index
-  static/         single-page UI (vanilla JS, Chart.js)
+  static/         landing page + playground, How it works page, llms.txt (vanilla JS, Chart.js)
+scripts/          daily usage snapshot for the metrics branch
 evals/            offline + live evaluations and their data
 tests/            unit + API tests (mock provider, hash embedder)
 ```
@@ -146,3 +180,7 @@ tests/            unit + API tests (mock provider, hash embedder)
 - Eval sets are small (60 router prompts, 60 cache pairs, 38 retrieval questions), so differences of a few points aren't significant.
 - Savings assume the same number of output tokens for every model, which is an approximation.
 - Questions are answered independently; there's no multi-turn conversation memory yet.
+
+## Contributing
+
+Issues are welcome: bug reports, questions and ideas. Pull requests aren't accepted, because this is a personal portfolio project; see [CONTRIBUTING.md](CONTRIBUTING.md). The code is [MIT licensed](LICENSE), so you're free to fork it.

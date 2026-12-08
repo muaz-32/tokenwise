@@ -3,13 +3,155 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>TokenWise — cost-aware LLM gateway</title>
-  <meta name="description" content="An LLM gateway that routes each prompt to the cheapest capable model, caches semantically, compresses RAG context, and shows the savings live." />
+  <title>TokenWise: cut your LLM API bill with caching and model routing</title>
+  <meta name="description" content="TokenWise is an open-source LLM gateway that cuts the cost of AI API calls: it reuses answers with a semantic cache, sends only the context a model needs, and routes each request to the cheapest capable model. Try it live and see the savings against Claude Opus." />
+  <link rel="canonical" href="{{BASE_URL}}/" />
+  <meta name="robots" content="index, follow, max-image-preview:large" />
+  <meta name="author" content="{{AUTHOR_NAME}}" />
   <meta name="theme-color" content="#0b0d10" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="TokenWise" />
+  <meta property="og:title" content="TokenWise: cut your LLM API bill with caching and model routing" />
+  <meta property="og:description" content="TokenWise is an open-source LLM gateway that cuts the cost of AI API calls: it reuses answers with a semantic cache, sends only the context a model needs, and routes each request to the cheapest capable model. Try it live and see the savings against Claude Opus." />
+  <meta property="og:url" content="{{BASE_URL}}/" />
+  <meta property="og:image" content="{{BASE_URL}}/static/img/og.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="TokenWise: the same question costs $0.0100 on Claude Opus, $0.000074 routed to a small model, and $0 from cache." />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="TokenWise: cut your LLM API bill with caching and model routing" />
+  <meta name="twitter:description" content="TokenWise is an open-source LLM gateway that cuts the cost of AI API calls: it reuses answers with a semantic cache, sends only the context a model needs, and routes each request to the cheapest capable model. Try it live and see the savings against Claude Opus." />
+  <meta name="twitter:image" content="{{BASE_URL}}/static/img/og.png" />
+  {{VERIFY_META}}
+  <link rel="icon" href="/static/img/favicon.svg" type="image/svg+xml" />
+  <link rel="icon" href="/favicon.ico" sizes="48x48" />
+  <link rel="apple-touch-icon" href="/static/img/apple-touch-icon.png" />
+  <link rel="alternate" type="text/markdown" href="/llms.txt" title="TokenWise summary for language models" />
   <link rel="preload" href="/static/fonts/geist-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="preload" href="/static/fonts/jetbrains-mono-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
-  <link rel="stylesheet" href="/static/styles.css?v=12" />
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%230b0d10'/><path d='M10 9l8 7-8 7' stroke='%23f5a524' stroke-width='3.2' fill='none' stroke-linecap='round' stroke-linejoin='round'/><path d='M19 23h5' stroke='%23e4e8ee' stroke-width='3.2' stroke-linecap='round'/></svg>" />
+  <link rel="stylesheet" href="/static/styles.css?v=14" />
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "@id": "{{BASE_URL}}/#website",
+      "url": "{{BASE_URL}}/",
+      "name": "TokenWise",
+      "description": "TokenWise is an open-source LLM gateway that cuts the cost of AI API calls: it reuses answers with a semantic cache, sends only the context a model needs, and routes each request to the cheapest capable model. Try it live and see the savings against Claude Opus.",
+      "inLanguage": "en"
+    },
+    {
+      "@type": "Person",
+      "@id": "{{BASE_URL}}/#author",
+      "name": "{{AUTHOR_NAME}}",
+      "url": "{{AUTHOR_URL}}"
+    },
+    {
+      "@type": "SoftwareApplication",
+      "@id": "{{BASE_URL}}/#app",
+      "name": "TokenWise",
+      "alternateName": "TokenWise LLM gateway",
+      "url": "{{BASE_URL}}/",
+      "applicationCategory": "DeveloperApplication",
+      "operatingSystem": "Web, Docker",
+      "description": "TokenWise is an open-source LLM gateway that cuts the cost of AI API calls: it reuses answers with a semantic cache, sends only the context a model needs, and routes each request to the cheapest capable model. Try it live and see the savings against Claude Opus.",
+      "isAccessibleForFree": true,
+      "license": "https://opensource.org/licenses/MIT",
+      "codeRepository": "{{SOURCE_URL}}",
+      "image": "{{BASE_URL}}/static/img/og.png",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      },
+      "author": {
+        "@id": "{{BASE_URL}}/#author"
+      },
+      "featureList": [
+        "Semantic cache with a lexical guard against look-alike questions",
+        "Complexity routing across small, medium and large model tiers",
+        "Code-aware retrieval over public GitHub repositories with citations",
+        "Context compression to a token budget",
+        "Streaming answers with cross-provider fallback",
+        "Per-request cost accounting against a frontier-model baseline"
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "{{BASE_URL}}/#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "What is TokenWise?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "TokenWise is an open-source LLM gateway: a layer between an application and AI model providers that lowers the cost of every API call. It answers repeated questions from a semantic cache, sends the model only the context it needs, and routes each request to the cheapest model tier likely to answer it well. Every answer shows what it cost compared with sending it to Claude Opus 5.5."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How much money can an LLM gateway save?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "It depends on the traffic. A cached answer costs $0. A question routed to Llama 3.1 8B instead of Claude Opus 5.5 costs about 135 times less: with 1,000 tokens in and 300 out, that is $0.000074 against $0.0100 at list prices. On held-out test prompts, routing was 44% cheaper than always using a large model, and context compression sent 30% fewer input tokens. The live counters on this page show the running total."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Does sending questions to smaller models hurt answer quality?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "The router only sends a question to a small model when it looks simple: a short factual lookup, small talk, or a request for a brief answer. Design, debugging and multi-part questions go to larger models. On held-out labelled prompts it chose the right tier 83% of the time and picked a model that was too small 6.7% of the time. The Routing switch can force the cheapest or the premium model."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can a semantic cache return the wrong answer?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "A plain embedding cache can: “convert a string to an int” and “convert an int to a string” score 0.99 similarity but need different answers. TokenWise adds a cache guard that rejects a match when numbers, negation, opposite words, word order or names differ. On held-out question pairs this raised cache precision from 67–73% to 100%."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Does TokenWise work with ChatGPT Plus or Claude Pro subscriptions?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. Subscriptions charge a flat monthly fee and are used inside the provider's own app, so there is no per-question bill to cut and nowhere to plug a gateway in. TokenWise is for software that calls LLM APIs and pays per token, such as support chatbots, internal assistants and coding tools."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Which models does TokenWise use?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Llama 3.1 8B, gpt-oss-20b and gpt-oss-120b on Groq for the small, medium and large tiers, with Google Gemini models as automatic fallbacks, and Claude Opus 5.5 as the premium tier and the price baseline. Costs are calculated at each provider's paid list price, even though the public demo runs on free tiers."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How does chatting with a GitHub repository work?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Paste a public repository URL. TokenWise downloads it, splits the code at function and class boundaries, and indexes each piece by meaning (local embeddings) and by exact names (BM25). Each question retrieves the most relevant pieces and trims them to a 2,200-token budget, and the answer cites file and line numbers."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Is TokenWise free and open source? Can I self-host it?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. The code is on GitHub under the MIT license and runs as one Docker container with SQLite, so it fits on free hosting. It exposes a JSON and Server-Sent Events API at /api/ask and /api/ask/stream. It is a reference implementation and portfolio project rather than a managed service, and the public demo is rate-limited."
+          }
+        }
+      ]
+    }
+  ]
+}
+  </script>
+  <script>try { const t = localStorage.getItem("tw-theme"); if (t) document.documentElement.dataset.theme = t; } catch {}</script>
 </head>
 <body>
   <a class="skip" href="#question">Skip to the question box</a>
@@ -20,10 +162,12 @@
         <a class="wordmark" href="/" aria-label="TokenWise home">TokenWise</a>
         <span class="mast-tag">A cost-aware LLM gateway</span>
       </div>
-      <nav class="tabs" role="tablist" aria-label="Sections">
-        <button role="tab" class="tab" aria-selected="true" aria-controls="tab-playground" data-tab="playground">Playground</button>
-        <button role="tab" class="tab" aria-selected="false" aria-controls="tab-savings" data-tab="savings">Savings</button>
-        <button role="tab" class="tab" aria-selected="false" aria-controls="tab-how" data-tab="how">How it works</button>
+      <nav class="tabs" aria-label="Sections">
+        <div role="tablist" class="tablist">
+          <button role="tab" class="tab" aria-selected="true" aria-controls="tab-playground" data-tab="playground">Playground</button>
+          <button role="tab" class="tab" aria-selected="false" aria-controls="tab-savings" data-tab="savings">Savings</button>
+        </div>
+        <a class="tab" href="/how-it-works">How it works</a>
       </nav>
       <div class="top-actions">
         <span id="mode-badge" class="badge">connecting</span>
@@ -34,19 +178,70 @@
     </div>
   </header>
 
-  <section class="ledger-wrap" aria-label="Live savings across all visitors">
-    <div class="ledger">
-      <div class="figure"><div class="fig-label">Saved vs <span class="baseline-name">frontier model</span></div><div class="fig-value accent" id="kpi-saved-pct">–</div></div>
-      <div class="figure"><div class="fig-label">Requests served</div><div class="fig-value" id="kpi-requests">–</div></div>
-      <div class="figure"><div class="fig-label">Cache hit rate</div><div class="fig-value" id="kpi-cache">–</div></div>
-      <div class="figure"><div class="fig-label">Spent / would have spent</div><div class="fig-value money" id="kpi-cost">–</div></div>
-    </div>
-    <p class="ledger-note">Live totals across all visitors since the last restart, priced at providers' list rates.</p>
-  </section>
-
   <main>
     <!-- ============================ PLAYGROUND ============================ -->
     <section id="tab-playground" class="tabpanel" role="tabpanel">
+      <section class="hero" aria-labelledby="hero-title">
+        <div class="hero-copy">
+          <p class="kicker">Open-source LLM gateway</p>
+          <h1 class="hero-title" id="hero-title">Stop paying frontier-model prices <em>for every LLM call.</em></h1>
+          <p class="hero-dek">TokenWise sits between your app and the AI providers. It reuses answers it has already given,
+            sends the model only the context it needs, and picks the cheapest model that can handle each question.
+            Every answer comes with a receipt.</p>
+          <div class="cta-row">
+            <a class="btn primary" href="#try">Try it live</a>
+            <a class="btn" href="/how-it-works">How it works →</a>
+            <a class="btn ghost" href="{{SOURCE_URL}}" target="_blank" rel="noopener">GitHub ↗</a>
+          </div>
+        </div>
+        <figure class="receipt" aria-labelledby="receipt-cap">
+          <figcaption id="receipt-cap" class="kicker">receipt · one question, three ways</figcaption>
+          <p class="receipt-sub">1,000 tokens in, 300 out, at list prices</p>
+          <dl>
+            <div class="line base"><dt>Claude Opus 5.5, every time</dt><dd>$0.0100</dd></div>
+            <div class="line"><dt>Routed to Llama 3.1 8B</dt><dd>$0.000074</dd></div>
+            <div class="line cache"><dt>Asked again, served from cache</dt><dd>$0</dd></div>
+          </dl>
+          <p class="receipt-total"><b>135×</b> cheaper when routed. <b>Free</b> when repeated.</p>
+        </figure>
+      </section>
+
+      <section class="levers3" aria-label="How TokenWise saves money">
+        <article class="value">
+          <p class="value-n">01 · reuse</p>
+          <h2>Answers repeats for $0</h2>
+          <p>A semantic cache recognises the same question in different words and answers it in milliseconds. A guard
+            keeps look-alikes such as “string to int” and “int to string” from sharing an answer.</p>
+          <p class="value-stat"><b>100%</b> cache precision on held-out pairs</p>
+        </article>
+        <article class="value">
+          <p class="value-n">02 · trim</p>
+          <h2>Sends only what's needed</h2>
+          <p>For questions about a codebase, it finds the few functions that matter, merges overlaps and cuts them to a
+            token budget, so the model reads a page instead of a repository. Answers cite file and line.</p>
+          <p class="value-stat"><b>30%</b> fewer input tokens</p>
+        </article>
+        <article class="value">
+          <p class="value-n">03 · route</p>
+          <h2>Picks the cheapest capable model</h2>
+          <p>Each question gets a difficulty score without calling an AI. Lookups go to a small model, explanations to a
+            medium one, and design or debugging questions to a large one.</p>
+          <p class="value-stat"><b>83%</b> right tier on unseen prompts</p>
+        </article>
+      </section>
+
+      <section class="ledger-wrap" aria-labelledby="ledger-label">
+        <h2 class="section-label" id="ledger-label">live usage, all visitors</h2>
+        <div class="ledger">
+          <div class="figure"><div class="fig-label">Saved vs <span class="baseline-name">frontier model</span></div><div class="fig-value accent" id="kpi-saved-pct">–</div></div>
+          <div class="figure"><div class="fig-label">Questions answered</div><div class="fig-value" id="kpi-requests">–</div></div>
+          <div class="figure"><div class="fig-label">Visitors</div><div class="fig-value" id="kpi-visitors">–</div></div>
+          <div class="figure"><div class="fig-label">Answered from cache</div><div class="fig-value" id="kpi-cache">–</div></div>
+        </div>
+        <p class="ledger-note"><span id="ledger-note">Lifetime totals, priced at providers' list rates.</span> <a href="/api/usage">raw data</a></p>
+      </section>
+
+      <h2 class="section-label try-label" id="try">try it live</h2>
       <div class="play">
         <div class="col chat-col">
           <div class="controls">
@@ -81,7 +276,7 @@
             <div id="messages" class="messages" aria-live="polite">
               <div class="empty" id="empty-state">
                 <p class="kicker">The playground</p>
-                <h1 class="headline">Ask anything. <em>See what it costs.</em></h1>
+                <h2 class="headline">Ask anything. <em>See what it costs.</em></h2>
                 <p class="dek">Every question is checked against a semantic cache, routed to the cheapest model likely to
                   answer it well, and priced against sending everything to <span class="baseline-name">a frontier model</span>.</p>
                 <h2 class="section-label">Run an experiment</h2>
@@ -119,13 +314,70 @@
           </div>
         </aside>
       </div>
+
+      <section class="block" aria-labelledby="who-title">
+        <header class="section-head">
+          <p class="kicker">Who it's for</p>
+          <h2 class="headline" id="who-title">Built for products that <em>pay per token.</em></h2>
+        </header>
+        <div class="who">
+          <article class="card"><h3>Customer support bots</h3><p>Customers ask the same things in different words. Repeats are answered from cache for $0.</p></article>
+          <article class="card"><h3>Internal assistants</h3><p>Most staff questions are quick lookups that a small, cheap model answers well.</p></article>
+          <article class="card"><h3>Coding assistants</h3><p>Questions about a codebase get only the relevant functions, with file and line citations.</p></article>
+          <article class="card"><h3>Anything billed per token</h3><p>Every request has a receipt: what it cost, and what a frontier model would have cost.</p></article>
+        </div>
+        <p class="callout"><b>APIs, not chat subscriptions.</b> ChatGPT Plus and Claude Pro charge a flat fee inside their own
+          apps, so there's no per-question bill to cut. TokenWise is for software that calls LLM APIs and pays for every token.</p>
+      </section>
+
+      <section class="block" aria-labelledby="faq-title">
+        <header class="section-head">
+          <p class="kicker">Questions</p>
+          <h2 class="headline" id="faq-title">Frequently asked <em>questions.</em></h2>
+        </header>
+        <div class="faq">
+          <details class="faq-item" open>
+            <summary><h3>What is TokenWise?</h3></summary>
+            <p>TokenWise is an open-source LLM gateway: a layer between an application and AI model providers that lowers the cost of every API call. It answers repeated questions from a semantic cache, sends the model only the context it needs, and routes each request to the cheapest model tier likely to answer it well. Every answer shows what it cost compared with sending it to Claude Opus 5.5.</p>
+          </details>
+          <details class="faq-item">
+            <summary><h3>How much money can an LLM gateway save?</h3></summary>
+            <p>It depends on the traffic. A cached answer costs $0. A question routed to Llama 3.1 8B instead of Claude Opus 5.5 costs about 135 times less: with 1,000 tokens in and 300 out, that is $0.000074 against $0.0100 at list prices. On held-out test prompts, routing was 44% cheaper than always using a large model, and context compression sent 30% fewer input tokens. The live counters on this page show the running total.</p>
+          </details>
+          <details class="faq-item">
+            <summary><h3>Does sending questions to smaller models hurt answer quality?</h3></summary>
+            <p>The router only sends a question to a small model when it looks simple: a short factual lookup, small talk, or a request for a brief answer. Design, debugging and multi-part questions go to larger models. On held-out labelled prompts it chose the right tier 83% of the time and picked a model that was too small 6.7% of the time. The Routing switch can force the cheapest or the premium model.</p>
+          </details>
+          <details class="faq-item">
+            <summary><h3>Can a semantic cache return the wrong answer?</h3></summary>
+            <p>A plain embedding cache can: “convert a string to an int” and “convert an int to a string” score 0.99 similarity but need different answers. TokenWise adds a cache guard that rejects a match when numbers, negation, opposite words, word order or names differ. On held-out question pairs this raised cache precision from 67–73% to 100%.</p>
+          </details>
+          <details class="faq-item">
+            <summary><h3>Does TokenWise work with ChatGPT Plus or Claude Pro subscriptions?</h3></summary>
+            <p>No. Subscriptions charge a flat monthly fee and are used inside the provider's own app, so there is no per-question bill to cut and nowhere to plug a gateway in. TokenWise is for software that calls LLM APIs and pays per token, such as support chatbots, internal assistants and coding tools.</p>
+          </details>
+          <details class="faq-item">
+            <summary><h3>Which models does TokenWise use?</h3></summary>
+            <p>Llama 3.1 8B, gpt-oss-20b and gpt-oss-120b on Groq for the small, medium and large tiers, with Google Gemini models as automatic fallbacks, and Claude Opus 5.5 as the premium tier and the price baseline. Costs are calculated at each provider's paid list price, even though the public demo runs on free tiers.</p>
+          </details>
+          <details class="faq-item">
+            <summary><h3>How does chatting with a GitHub repository work?</h3></summary>
+            <p>Paste a public repository URL. TokenWise downloads it, splits the code at function and class boundaries, and indexes each piece by meaning (local embeddings) and by exact names (BM25). Each question retrieves the most relevant pieces and trims them to a 2,200-token budget, and the answer cites file and line numbers.</p>
+          </details>
+          <details class="faq-item">
+            <summary><h3>Is TokenWise free and open source? Can I self-host it?</h3></summary>
+            <p>Yes. The code is on GitHub under the MIT license and runs as one Docker container with SQLite, so it fits on free hosting. It exposes a JSON and Server-Sent Events API at /api/ask and /api/ask/stream. It is a reference implementation and portfolio project rather than a managed service, and the public demo is rate-limited.</p>
+          </details>
+        </div>
+      </section>
     </section>
 
     <!-- ============================ SAVINGS ============================ -->
     <section id="tab-savings" class="tabpanel" role="tabpanel" hidden>
       <header class="section-head">
         <p class="kicker">Savings</p>
-        <h1 class="headline">Where the money goes, <em>and where it doesn't.</em></h1>
+        <h2 class="headline">Where the money goes, <em>and where it doesn't.</em></h2>
+        <p class="dek">Charts cover requests since the server last restarted. Lifetime totals are on the <a href="/#try">playground</a> and at <a href="/api/usage">/api/usage</a>.</p>
       </header>
       <div class="grid-2">
         <div class="card">
@@ -164,53 +416,23 @@
       </div>
     </section>
 
-    <!-- ============================ HOW IT WORKS ============================ -->
-    <section id="tab-how" class="tabpanel" role="tabpanel" hidden>
-      <header class="section-head">
-        <p class="kicker">How it works</p>
-        <h1 class="headline">Eight steps between a question <em>and its bill.</em></h1>
-      </header>
-      <ol class="pipeline">
-        <li><b>Guard</b><span>Per-IP sliding-window limits and a global daily LLM budget, so the free tier can't be drained.</span></li>
-        <li><b>Embed</b><span>Local BGE-small (ONNX): $0 per call, a few milliseconds.</span></li>
-        <li><b>Cache</b><span>Exact hash, then cosine ≥ <span id="thr">0.90</span> plus a lexical guard (numbers, negation, antonyms, word order, names), so look-alike questions never share an answer.</span></li>
-        <li><b>Retrieve</b><span>Dense search, fused with BM25 by weighted rank fusion when the question names a code identifier.</span></li>
-        <li><b>Compress</b><span>Relevance floor, span merging, whitespace squeeze and a hard token budget.</span></li>
-        <li><b>Route</b><span>kNN over labelled prompts plus structural features picks small, medium or large.</span></li>
-        <li><b>Stream</b><span>Tokens stream as they're generated; on a 429 or 5xx, even mid-answer, the next model takes over.</span></li>
-        <li><b>Account</b><span>Actual cost against the baseline, with savings attributed to cache, routing or compression.</span></li>
-      </ol>
-      <div class="grid-2">
-        <div class="card prose">
-          <h3>Why each piece exists</h3>
-          <ul>
-            <li><b>Semantic cache and guard.</b> Real traffic repeats itself in different words, and those answers are served in milliseconds for $0. But embeddings rate “convert string to int” and “int to string” at 0.99 similarity, so no threshold alone is safe: a cheap lexical guard vetoes matches whose numbers, negation, verbs or names differ. Both are tuned on labelled question pairs.</li>
-            <li><b>Complexity routing.</b> Most prompts don't need a frontier model. The router is free (no LLM call) and is scored on a held-out labelled set, tracking under-routing (a quality risk) separately from over-routing (wasted money).</li>
-            <li><b>Code-aware chunking.</b> Python is split on AST boundaries (functions, classes, methods), other languages at definition lines, so retrieved chunks are whole units with exact line citations.</li>
-            <li><b>Query-adaptive retrieval.</b> Embeddings understand plain-English questions best; BM25 (snake_case and camelCase aware) adds exact matches when the question names an identifier. On pinned nanoGPT and micrograd snapshots, equal-weight fusion and three cross-encoder rerankers all did worse, so they were left out.</li>
-            <li><b>Context compression.</b> Input tokens dominate RAG cost. Merging overlapping chunks and enforcing a token budget cuts them before the model sees the prompt.</li>
-            <li><b>Streaming and resilience.</b> The first words appear in well under a second. Free tiers rate-limit, so each tier has an ordered fallback list across providers; if a model dies mid-answer, the partial text is discarded and the next model restarts it.</li>
-          </ul>
-        </div>
-        <div class="card prose">
-          <h3>Models and prices used for accounting</h3>
-          <div class="table-wrap"><table id="models-table"><thead><tr><th>Tier</th><th>Model</th><th class="r">$ / 1M in</th><th class="r">$ / 1M out</th></tr></thead><tbody></tbody></table></div>
-          <p class="hint">The public demo runs on free API tiers, but every request is costed at the providers' paid list prices, so the numbers reflect a real production bill.</p>
-        </div>
-      </div>
-    </section>
   </main>
 
   <footer class="foot">
     <div class="foot-inner">
-      <span><b>TokenWise</b> · FastAPI, fastembed, NumPy, SQLite · Set in Geist and JetBrains Mono</span>
-      <a href="#" id="repo-link" target="_blank" rel="noopener">Source on GitHub ↗</a>
+      <span><b>TokenWise</b> · open source (MIT) · built by <a href="{{AUTHOR_URL}}" rel="author">{{AUTHOR_NAME}}</a></span>
+      <nav class="foot-links" aria-label="Footer">
+        <a href="/how-it-works">How it works</a>
+        <a href="{{SOURCE_URL}}" id="repo-link" target="_blank" rel="noopener">Source on GitHub ↗</a>
+        <a href="{{SOURCE_URL}}/issues" target="_blank" rel="noopener">Report an issue ↗</a>
+        <a href="/api/usage">Usage data</a>
+      </nav>
     </div>
   </footer>
 
-  <script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
-  <script src="/static/app.js?v=7"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <script defer src="/static/app.js?v=8"></script>
 </body>
 </html>
