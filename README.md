@@ -34,7 +34,7 @@ The demo runs entirely on **free tiers**, using Groq for inference and local ONN
 
 > **Live demo:** https://tokenwise-a6nh.onrender.com (free tier: the first visit after 15 idle minutes takes about a minute to wake up)
 
-![TokenWise demo: the semantic-cache experiment answers a reworded question from cache for $0, the cache-guard experiment rejects a 0.99-similar look-alike, then the savings dashboard](docs/demo.gif)
+![TokenWise demo: the landing page and live usage counters, the semantic-cache experiment answering a reworded question from cache for $0, the cache guard rejecting a 0.99-similar look-alike, then the How it works page](docs/demo.gif)
 
 ## Results
 
