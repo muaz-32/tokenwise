@@ -1,46 +1,39 @@
 {
   "since": "2026-12-09",
-  "updated_at": "2026-12-09T16:51:20Z",
+  "updated_at": "2026-12-10T18:21:07Z",
   "storage": "upstash",
   "durable": true,
-  "page_views": 0,
-  "visitors": 0,
-  "questions": 0,
-  "llm_calls": 0,
-  "cache_hits": 0,
-  "cache_hit_rate": 0.0,
-  "guard_rejections": 0,
-  "experiment_questions": 0,
+  "page_views": 6,
+  "visitors": 4,
+  "questions": 8,
+  "llm_calls": 6,
+  "cache_hits": 2,
+  "cache_hit_rate": 25.0,
+  "guard_rejections": 2,
+  "experiment_questions": 8,
   "repo_questions": 0,
   "repos_indexed": 0,
-  "spent_usd": 0.0,
-  "baseline_usd": 0.0,
-  "saved_usd": 0.0,
-  "saved_pct": 0.0,
+  "spent_usd": 0.000477,
+  "baseline_usd": 0.032092,
+  "saved_usd": 0.031615,
+  "saved_pct": 98.5,
   "saved_by": {
-    "cache": 0.0,
-    "routing": 0.0,
+    "cache": 0.009456,
+    "routing": 0.022159,
     "compression": 0.0
   },
   "tiers": {
     "small": 0,
-    "medium": 0,
+    "medium": 6,
     "large": 0,
     "premium": 0
   },
   "tokens": {
-    "input": 0,
-    "output": 0,
-    "naive_input": 0
+    "input": 714,
+    "output": 989,
+    "naive_input": 714
   },
   "daily": [
-    {
-      "date": "2026-11-10",
-      "page_views": 0,
-      "visitors": 0,
-      "questions": 0,
-      "saved_usd": 0
-    },
     {
       "date": "2026-11-11",
       "page_views": 0,
@@ -239,10 +232,17 @@
     },
     {
       "date": "2026-12-09",
-      "page_views": 0,
-      "visitors": 0,
-      "questions": 0,
-      "saved_usd": 0
+      "page_views": 1,
+      "visitors": 1,
+      "questions": 4,
+      "saved_usd": 0.015656
+    },
+    {
+      "date": "2026-12-10",
+      "page_views": 5,
+      "visitors": 3,
+      "questions": 4,
+      "saved_usd": 0.015959
     }
   ]
 }
