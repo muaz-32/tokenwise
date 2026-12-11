@@ -1,9 +1,9 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="760" height="200" viewBox="0 0 760 200" role="img" aria-label="TokenWise usage: 4 visitors, 8 questions answered, 98% saved vs claude opus, 25% answered from cache">
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="200" viewBox="0 0 760 200" role="img" aria-label="TokenWise usage: 5 visitors, 8 questions answered, 98% saved vs claude opus, 25% answered from cache">
   <rect x="0.5" y="0.5" width="759" height="199" rx="12" fill="#0b0d10" stroke="#252a33"/>
   <g font-family="JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, monospace">
     <text x="32" y="48" font-size="17" font-weight="700" fill="#e4e8ee"><tspan fill="#f5a524">❯ </tspan>tokenwise</text>
     <text x="728" y="48" font-size="12" fill="#808a98" text-anchor="end">// live usage</text>
-    <text x="32" y="118" font-size="34" font-weight="700" fill="#e4e8ee">4</text><text x="32" y="146" font-size="13" fill="#808a98">visitors</text><text x="212" y="118" font-size="34" font-weight="700" fill="#e4e8ee">8</text><text x="212" y="146" font-size="13" fill="#808a98">questions answered</text><text x="392" y="118" font-size="34" font-weight="700" fill="#f5a524">98%</text><text x="392" y="146" font-size="13" fill="#808a98">saved vs claude opus</text><text x="572" y="118" font-size="34" font-weight="700" fill="#e4e8ee">25%</text><text x="572" y="146" font-size="13" fill="#808a98">answered from cache</text>
-    <text x="32" y="180" font-size="11.5" fill="#808a98">since 2026-12-09 · $0.000477 spent vs $0.032 at list prices · updated 2026-12-10</text>
+    <text x="32" y="118" font-size="34" font-weight="700" fill="#e4e8ee">5</text><text x="32" y="146" font-size="13" fill="#808a98">visitors</text><text x="212" y="118" font-size="34" font-weight="700" fill="#e4e8ee">8</text><text x="212" y="146" font-size="13" fill="#808a98">questions answered</text><text x="392" y="118" font-size="34" font-weight="700" fill="#f5a524">98%</text><text x="392" y="146" font-size="13" fill="#808a98">saved vs claude opus</text><text x="572" y="118" font-size="34" font-weight="700" fill="#e4e8ee">25%</text><text x="572" y="146" font-size="13" fill="#808a98">answered from cache</text>
+    <text x="32" y="180" font-size="11.5" fill="#808a98">since 2026-12-09 · $0.000477 spent vs $0.032 at list prices · updated 2026-12-11</text>
   </g>
 </svg>
