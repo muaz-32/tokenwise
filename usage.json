@@ -1,10 +1,10 @@
 {
   "since": "2026-12-09",
-  "updated_at": "2026-12-14T19:25:36Z",
+  "updated_at": "2026-12-15T23:14:25Z",
   "storage": "upstash",
   "durable": true,
-  "page_views": 21,
-  "visitors": 13,
+  "page_views": 24,
+  "visitors": 15,
   "questions": 8,
   "llm_calls": 6,
   "cache_hits": 2,
@@ -34,13 +34,6 @@
     "naive_input": 714
   },
   "daily": [
-    {
-      "date": "2026-11-15",
-      "page_views": 0,
-      "visitors": 0,
-      "questions": 0,
-      "saved_usd": 0
-    },
     {
       "date": "2026-11-16",
       "page_views": 0,
@@ -241,6 +234,13 @@
       "date": "2026-12-14",
       "page_views": 0,
       "visitors": 0,
+      "questions": 0,
+      "saved_usd": 0
+    },
+    {
+      "date": "2026-12-15",
+      "page_views": 3,
+      "visitors": 2,
       "questions": 0,
       "saved_usd": 0
     }
